@@ -1091,7 +1091,7 @@ const A={
   gssync:()=>{gsPull(false).then(()=>gsPush(false))},
   gsoff:()=>{try{localStorage.removeItem(GS_KEY)}catch(e){}gsSt={busy:false,ok:null,msg:'',at:0};render()},
   import:()=>{form={};openSheet('Nhập dữ liệu',()=>`<div class="muted">Dán dữ liệu đã sao chép từ bản cũ vào ô dưới, rồi bấm Nhập. Dữ liệu hiện tại sẽ được thay thế.</div><textarea id="impta" placeholder="Dán JSON ở đây"></textarea><div class="acts"><button class="btn pri" data-act="doimport">Nhập</button></div><div id="impstat" class="muted"></div>`)},
-  doimport:()=>{const st=$('#impstat');try{const o=JSON.parse($('#impta').value);if(!o||!o.jars||!o.people)throw 0;S=ensure(o);save();closeSheet();render()}catch(e){st.textContent='Dữ liệu này chưa đúng định dạng, bạn thử sao chép lại từ bản cũ nhé.'}},
+  doimport:()=>{const st=$('#impstat');try{const o=JSON.parse($('#impta').value);if(!o||!o.jars||!o.people)throw 0;S=ensure(o);save();closeSheet();location.hash='tong-quan';render()}catch(e){st.style.color='var(--bad)';st.textContent='Dữ liệu này chưa đúng định dạng, bạn thử sao chép lại từ bản cũ nhé.'}},
   export:()=>{
     const json=JSON.stringify(D());form={};
     openSheet('Sao chép dữ liệu',()=>`<textarea readonly id="expta">${esc(json)}</textarea><div class="acts"><button class="btn pri" data-act="copyjson">Sao chép</button></div><div id="copystat" class="muted"></div>`);
