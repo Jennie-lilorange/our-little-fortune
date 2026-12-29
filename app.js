@@ -175,7 +175,7 @@ async function gsPull(quiet){
   if(!gsCfg()||gsSt.busy)return;
   try{
     const r=await gsCall({action:'get'});
-    if(!r.json){if(S)await gsPush(true);return}
+    if(!r.json){if(S)await gsPush(true);else{gsSt={busy:false,ok:true,msg:'Đã kết nối lúc '+gsTime()+'. Sheet đang trống, bạn nhập dữ liệu để bắt đầu.',at:Date.now()};render()}return}
     gsRemoteAt=r.at||0;
     if(!S||gsRemoteAt>(S.at||0)){S=ensure(JSON.parse(r.json));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
       gsSt={busy:false,ok:true,msg:'Đã tải bản mới nhất lúc '+gsTime(),at:Date.now()};render()}
