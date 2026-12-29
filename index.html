@@ -302,8 +302,19 @@ body[data-season=xuan][data-sak=r] .bar::after{right:-8px;transform:scaleX(-1)}
 body[data-season=xuan][data-sak=l] .bar::after{left:-8px}
 .bar>*{position:relative;z-index:2}
 .bar h1{font-size:19px;white-space:nowrap;max-width:none;overflow:visible;text-shadow:0 1px 3px rgba(60,20,40,.28)}
-.bar .sub{font-size:14px;text-shadow:0 1px 3px rgba(60,20,40,.25)}
+.bar .sub{text-shadow:0 1px 3px rgba(60,20,40,.25)}
 .lt svg{margin-right:5px;flex:0 0 auto}
+.bar .sub{font-size:12px}
+.bar.ctr{justify-content:center;min-height:62px}
+.bar.ctr .bc{display:flex;align-items:center;justify-content:center;gap:10px}
+.bar.ctr h1{font:800 24px/1.1 var(--display);text-align:center;white-space:nowrap;letter-spacing:.01em}
+.bar .bs{display:grid;place-items:center}.bar .bs img{width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(80,20,50,.25))}
+.bar .bk{position:absolute;left:14px;top:50%;transform:translateY(-35%)}
+.bar .bdeco{display:none}
+.sech{display:flex;align-items:center;gap:10px;margin:18px 2px 10px;color:var(--pink);font:800 15px/1 var(--display);letter-spacing:.03em}
+.sech::before,.sech::after{content:'';flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--line))}
+.sech::after{background:linear-gradient(270deg,transparent,var(--line))}
+.muted.ctr{text-align:center}
 </style>
 </head>
 <body>
