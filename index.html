@@ -288,8 +288,6 @@ body[data-season=he]{background:#ecfbff}body[data-season=thu]{background:#fff8f0
 @keyframes fxfall{0%{transform:translate3d(0,-6vh,0) rotate(0)}50%{transform:translate3d(var(--sx),55vh,0) rotate(var(--rot))}100%{transform:translate3d(calc(var(--sx)*-.4),112vh,0) rotate(calc(var(--rot)*2))}}
 @keyframes fxrise{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translate3d(var(--sx),-105vh,0) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#fx{display:none}}
-body[data-season=xuan]::after{content:'';position:fixed;right:-6px;top:0;width:158px;height:147px;background:url(icons/sakura.webp) no-repeat left top/contain;transform:scaleX(-1);pointer-events:none;z-index:6;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 3px 5px rgba(120,40,70,.22))}
-.bar h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 110px)}
 .bar>div:first-child{min-width:0}
 body[data-season=he] .bar{overflow:hidden}
 body[data-season=he] .bar::before,body[data-season=he] .bar::after{content:'';position:absolute;left:0;right:0;bottom:0;pointer-events:none;background-repeat:repeat-x;background-size:120px 100%}
@@ -299,6 +297,13 @@ body[data-season=he] .bar::after{height:11px;background-image:url("data:image/sv
 @media (prefers-reduced-motion:reduce){body[data-season=he] .bar::before,body[data-season=he] .bar::after{animation:none}}
 .lh img{width:40px;height:40px;display:block}.lm2 .lh{margin-bottom:2px}.lav i{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(160deg,#fff3f9,#efe6fb)}.lav i img{width:68%;height:68%;object-fit:contain}
 .lcard.lempty .lh img{width:34px;height:34px}
+body[data-season=xuan] .bar::after{content:'';position:absolute;top:0;width:190px;height:176px;background:url(icons/sakura.webp) no-repeat left top/contain;pointer-events:none;z-index:1;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 3px 5px rgba(120,40,70,.22))}
+body[data-season=xuan][data-sak=r] .bar::after{right:-8px;transform:scaleX(-1)}
+body[data-season=xuan][data-sak=l] .bar::after{left:-8px}
+.bar>*{position:relative;z-index:2}
+.bar h1{font-size:19px;white-space:nowrap;max-width:none;overflow:visible;text-shadow:0 1px 3px rgba(60,20,40,.28)}
+.bar .sub{font-size:14px;text-shadow:0 1px 3px rgba(60,20,40,.25)}
+.lt svg{margin-right:5px;flex:0 0 auto}
 </style>
 </head>
 <body>

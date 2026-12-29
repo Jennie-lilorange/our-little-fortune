@@ -722,7 +722,8 @@ function loveCalc(start){
   return{days,y,m,w:Math.floor(dd/7),d:dd%7};
 }
 const LV=()=>{const l=D().love;return l&&l.start?l:null};
-const lvTags=p=>{const a=ageOf(p.birth),z=zodiac(p.birth);const g=p.g==='m'?'Nam':p.g==='f'?'Nữ':'';const t=[g,a!=null?a+' tuổi':''].filter(Boolean).join(' · ');return(t?`<span class="lt ${p.g==='m'?'lm':'lf'}">${t}</span>`:'')+(z?`<span class="lt lz">${z.n}</span>`:'')};
+const GSVG={f:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="6" r="3.600"/><path d="M8 9.600V15M5.200 12.600h5.600"/></svg>',m:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.400" cy="9.600" r="3.600"/><path d="M9 7l4.600-4.600M9.600 2.400h4v4"/></svg>'};
+const lvTags=p=>{const a=ageOf(p.birth),z=zodiac(p.birth);const g=p.g==='m'?'Nam':p.g==='f'?'Nữ':'';const t=[g,a!=null?a+' tuổi':''].filter(Boolean).join(' · ');return(t?`<span class="lt ${p.g==='m'?'lm':'lf'}">${p.g==='m'?GSVG.m:p.g==='f'?GSVG.f:''}${t}</span>`:'')+(z?`<span class="lt lz">${z.n}</span>`:'')};
 const lvAv=(p,cls='')=>`<span class="lav ${cls}">${p&&p.photo?`<img src="${p.photo}" alt="">`:'<i>'+FL.teddy+'</i>'}</span>`;
 function loveCard(){
   const l=LV();
@@ -801,7 +802,7 @@ const FXSVG={
 };
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
-  document.body.dataset.season=s;
+  document.body.dataset.season=s;document.body.dataset.sak=sakuraSide();
   let fx=document.getElementById('fx');
   if(p==='off'){if(fx)fx.remove();return}
   if(!fx){fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx)}
@@ -818,10 +819,12 @@ function applySeason(){
 const titleCard=()=>`<div class="card stack"><h2>Tên ở đầu trang</h2><div class="muted">Chữ hiện ở đầu trang Tổng quan. Để trống thì dùng chữ mặc định.</div>
   <label class="f">Tên<input type="text" id="sfx" value="${esc(((D().settings||{}).title)||DEF_TITLE)}" maxlength="40" autocomplete="off"></label>
   <button class="btn pri" data-act="savetitle">Lưu</button></div>`;
-const seasonCard=()=>{const p=seasonPref(),cur=seasonNow();
+const sakuraSide=()=>{try{return localStorage.getItem('olf-sakura')==='l'?'l':'r'}catch(e){return'r'}};
+const seasonCard=()=>{const p=seasonPref(),cur=seasonNow(),sd=sakuraSide();
   const o=[['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
   return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">Đang là mùa ${SEASONS[cur]}. Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
-  <div class="chips">${o.map(x=>`<button data-act="season" data-v="${x[0]}" aria-pressed="${p===x[0]}">${x[1]}</button>`).join('')}</div></div>`};
+  <div class="chips">${o.map(x=>`<button data-act="season" data-v="${x[0]}" aria-pressed="${p===x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="muted">Cành hoa anh đào nằm ở:</div><div class="chips"><button data-act="sakside" data-v="r" aria-pressed="${sd==='r'}">Góc phải</button><button data-act="sakside" data-v="l" aria-pressed="${sd==='l'}">Góc trái</button></div></div>`};
 applySeason();
 const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgMore,'Thêm'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
 const SUB=['yeu','no','muc-tieu','phan-tich','cai-dat','ke-hoach','tra-no'];
@@ -831,7 +834,7 @@ let lastRoute='';
 function render(){
   const r=route(),pg=PAGES[r];
   const sub=SUB.includes(r);
-  $('#bar').innerHTML=`<div style="display:flex;align-items:center;gap:10px">${sub?`<button class="ib" data-act="go" data-to="them" aria-label="Quay lại">${I('back')}</button>`:''}<div><h1>${r==='tong-quan'?esc(appTitle()):pg[1]}</h1>${r==='tong-quan'?`<div class="sub">Hôm nay ${dLabel(TODAY)}/${TODAY.slice(0,4)}</div>`:''}</div></div><div class="bdeco" aria-hidden="true"><span>${FL.cal}</span><span>${FL.sparkle}</span><span>${FL.cash}</span></div>`;
+  $('#bar').innerHTML=`<div style="display:flex;align-items:center;gap:10px">${sub?`<button class="ib" data-act="go" data-to="them" aria-label="Quay lại">${I('back')}</button>`:''}<div><h1>${r==='tong-quan'?esc(appTitle()):pg[1]}</h1>${r==='tong-quan'?`<div class="sub">Hôm nay ${dLabel(TODAY)}/${TODAY.slice(0,4)}</div>`:''}</div></div>${r==='tong-quan'?'':'<div class="bdeco" aria-hidden="true"><span>'+FL.cal+'</span><span>'+FL.sparkle+'</span><span>'+FL.cash+'</span></div>'}`;
   $('#page').innerHTML=pg[0]();
   const tab=sub?'them':r;
   $('#tabs').innerHTML=TABS.map(t=>`<button data-act="go" data-to="${t[0]}" ${t[0]===tab?'aria-current="page"':''}><span class="ti">${FL[t[1]]}</span>${t[2]}</button>`).join('');
@@ -1027,6 +1030,7 @@ const A={
     mut(s=>{const o=s.love||{photos:[]};s.love={start:st,m1:(form.m1||'').trim(),m2:(form.m2||'').trim(),photos:o.photos||[],
       a:{photo:(o.a||{}).photo,name:(form.na||'').trim(),birth:form.ba||'',g:form.ga||''},b:{photo:(o.b||{}).photo,name:(form.nb||'').trim(),birth:form.bb||'',g:form.gb||''}}});
     closeSheet();render()},
+  sakside:el=>{try{localStorage.setItem('olf-sakura',el.dataset.v)}catch(e){}applySeason();render()},
   season:el=>{try{localStorage.setItem('olf-season',el.dataset.v)}catch(e){}applySeason();render()},
   savetitle:()=>{const v=($('#sfx').value||'').trim().slice(0,40);mut(s=>{s.settings=s.settings||{};s.settings.title=v===DEF_TITLE?'':v})},
   close:()=>closeSheet(),
