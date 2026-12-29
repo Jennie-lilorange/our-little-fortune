@@ -278,17 +278,25 @@ img.fl{display:block;object-fit:contain}
 .fab[hidden]{display:none!important}
 
 /* Giao diện theo mùa */
-body[data-season=he]{--pink:#2fa8d8;--pink2:#e8f6fd;--accent:#2fa8d8;--line:#d6ecf7;--soft:#e8f6fd;--ol:#bfe3f3}
+body[data-season=he]{--pink:#0fb3e6;--pink2:#e3f8fe;--accent:#0fb3e6;--line:#c9eefa;--soft:#e3f8fe;--ol:#a9e3f6}
 body[data-season=thu]{--pink:#e8873a;--pink2:#fff1e3;--accent:#e8873a;--line:#f6e1cc;--soft:#fff1e3;--ol:#f1cfaa}
 body[data-season=dong]{--pink:#6f86e8;--pink2:#eef1ff;--accent:#6f86e8;--line:#dde3fb;--soft:#eef1ff;--ol:#c5cff5}
-body[data-season=he]{background:#f1faff}body[data-season=thu]{background:#fff8f0}body[data-season=dong]{background:#f5f7ff}body[data-season=xuan]{background:#fff6fa}
+body[data-season=he]{background:#ecfbff}body[data-season=thu]{background:#fff8f0}body[data-season=dong]{background:#f5f7ff}body[data-season=xuan]{background:#fff6fa}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 #fx i{position:absolute;top:-30px;display:block;background-repeat:no-repeat;background-size:contain;opacity:.85;will-change:transform;animation:fxfall linear infinite}
 #fx.up i{top:auto;bottom:-30px;animation-name:fxrise}
 @keyframes fxfall{0%{transform:translate3d(0,-6vh,0) rotate(0)}50%{transform:translate3d(var(--sx),55vh,0) rotate(var(--rot))}100%{transform:translate3d(calc(var(--sx)*-.4),112vh,0) rotate(calc(var(--rot)*2))}}
 @keyframes fxrise{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translate3d(var(--sx),-105vh,0) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#fx{display:none}}
-body[data-season=xuan] .bar::after{content:'';position:absolute;right:-8px;top:0;width:205px;height:190px;background:url(icons/sakura.webp) no-repeat left top/contain;transform:scaleX(-1);pointer-events:none;z-index:5;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 3px 5px rgba(120,40,70,.22))}
+body[data-season=xuan]::after{content:'';position:fixed;right:-6px;top:0;width:158px;height:147px;background:url(icons/sakura.webp) no-repeat left top/contain;transform:scaleX(-1);pointer-events:none;z-index:6;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 3px 5px rgba(120,40,70,.22))}
+.bar h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 110px)}
+.bar>div:first-child{min-width:0}
+body[data-season=he] .bar{overflow:hidden}
+body[data-season=he] .bar::before,body[data-season=he] .bar::after{content:'';position:absolute;left:0;right:0;bottom:0;pointer-events:none;background-repeat:repeat-x;background-size:120px 100%}
+body[data-season=he] .bar::before{height:16px;background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2020%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2010%20C15%200%2030%200%2060%2010%20S105%2020%20120%2010%20V20%20H0Z%22%20fill%3D%22%23bff0ff%22%20fill-opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E");animation:wv1 7s linear infinite}
+body[data-season=he] .bar::after{height:11px;background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2020%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2010%20C15%200%2030%200%2060%2010%20S105%2020%20120%2010%20V20%20H0Z%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E");animation:wv2 5s linear infinite}
+@keyframes wv1{to{background-position-x:-120px}}@keyframes wv2{to{background-position-x:120px}}
+@media (prefers-reduced-motion:reduce){body[data-season=he] .bar::before,body[data-season=he] .bar::after{animation:none}}
 </style>
 </head>
 <body>

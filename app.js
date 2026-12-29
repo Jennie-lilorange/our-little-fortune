@@ -797,7 +797,7 @@ const FXSVG={
  xuan:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c3 3 5 6 4 10-1.500 3-4 5-4 5s-2.500-2-4-5c-1-4 1-7 4-10z" fill="#ffc2d9"/><path d="M12 5c1 2 1.500 4 .5 6-.5 1-.5 1-.5 1s-1-.5-1.500-1c-.8-2-.5-4 1.500-6z" fill="#ff9bc0"/></svg>',
  thu:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2c2 3 6 4 8 4-1 3 0 6-3 8 1 1 1 3 1 4-3-1-4-1-6 1-2-2-3-2-6-1 0-1 0-3 1-4-3-2-2-5-3-8 2 0 6-1 8-4z" fill="#f3a64d"/><path d="M12 8v13" stroke="#c9741f" stroke-width="1.200"/></svg>',
  dong:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g stroke="#9fb2f5" stroke-width="1.800" stroke-linecap="round" fill="none"><path d="M12 3v18M4 7.500l16 9M4 16.500l16-9"/></g><circle cx="12" cy="12" r="2.200" fill="#9fb2f5"/></svg>',
- he:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1l2.600 7.400L22 12l-7.400 2.600L12 23l-2.600-8.400L2 12l7.400-3.600z" fill="#ffe27a"/></svg>'
+ he:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be8ff"/><stop offset="1" stop-color="#1ba9ea"/></linearGradient></defs><path d="M12 1C12 1 3 13 3 20a9 9 0 0 0 18 0C21 13 12 1 12 1z" fill="url(#g)"/><ellipse cx="8.500" cy="19" rx="2" ry="3.500" fill="#fff" fill-opacity=".6"/></svg>'
 };
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
@@ -805,11 +805,11 @@ function applySeason(){
   let fx=document.getElementById('fx');
   if(p==='off'){if(fx)fx.remove();return}
   if(!fx){fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx)}
-  fx.className=s==='he'?'up':'';
+  fx.className='';
   const uri='url(data:image/svg+xml;utf8,'+encodeURIComponent(FXSVG[s]).replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/\'/g,'%27')+')';
-  let h='';const n=s==='he'?12:s==='xuan'?22:18;
+  let h='';const n=s==='he'?16:s==='xuan'?22:18;
   for(let i=0;i<n;i++){
-    const sz=s==='dong'?10+Math.random()*12:s==='he'?10+Math.random()*12:s==='xuan'?16+Math.random()*14:16+Math.random()*12;
+    const sz=s==='dong'?10+Math.random()*12:s==='he'?10+Math.random()*10:s==='xuan'?16+Math.random()*14:16+Math.random()*12;
     const dur=(s==='he'?9:10)+Math.random()*9,dl=-Math.random()*dur;
     h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;background-image:${uri};animation-duration:${dur.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s;--sx:${(Math.random()*60-30).toFixed(0)}px;--rot:${(120+Math.random()*200).toFixed(0)}deg"></i>`;
   }
