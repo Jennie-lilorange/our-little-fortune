@@ -786,7 +786,8 @@ function loveForm(){
    ${errLine()}
    <div class="acts"><button class="btn pri" data-act="lovesave">Lưu</button></div></div>`;
 }
-const appTitle=()=>{const x=((D().settings||{}).suffix||'').trim();return 'Our Little Fortune'+(x?' - '+x:'')};
+const DEF_TITLE='Our little fortune - PQunyt⛅️';
+const appTitle=()=>(((D().settings||{}).title)||'').trim()||DEF_TITLE;
 /* ---------- Giao diện theo mùa (lưu trên từng máy) ---------- */
 const SEASONS={xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông'};
 const seasonPref=()=>{try{return localStorage.getItem('olf-season')||'auto'}catch(e){return'auto'}};
@@ -814,8 +815,8 @@ function applySeason(){
   }
   fx.innerHTML=h;
 }
-const titleCard=()=>`<div class="card stack"><h2>Tên ở đầu trang</h2><div class="muted">Hiện ngay sau chữ Our Little Fortune.</div>
-  <label class="f">Chữ thêm<input type="text" id="sfx" value="${esc(((D().settings||{}).suffix)||'')}" placeholder="Ví dụ: Pyn &amp; Quýt" maxlength="30" autocomplete="off"></label>
+const titleCard=()=>`<div class="card stack"><h2>Tên ở đầu trang</h2><div class="muted">Chữ hiện ở đầu trang Tổng quan. Để trống thì dùng chữ mặc định.</div>
+  <label class="f">Tên<input type="text" id="sfx" value="${esc(((D().settings||{}).title)||DEF_TITLE)}" maxlength="40" autocomplete="off"></label>
   <button class="btn pri" data-act="savetitle">Lưu</button></div>`;
 const seasonCard=()=>{const p=seasonPref(),cur=seasonNow();
   const o=[['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
@@ -1027,7 +1028,7 @@ const A={
       a:{photo:(o.a||{}).photo,name:(form.na||'').trim(),birth:form.ba||'',g:form.ga||''},b:{photo:(o.b||{}).photo,name:(form.nb||'').trim(),birth:form.bb||'',g:form.gb||''}}});
     closeSheet();render()},
   season:el=>{try{localStorage.setItem('olf-season',el.dataset.v)}catch(e){}applySeason();render()},
-  savetitle:()=>{const v=($('#sfx').value||'').trim().slice(0,30);mut(s=>{s.settings=s.settings||{};s.settings.suffix=v})},
+  savetitle:()=>{const v=($('#sfx').value||'').trim().slice(0,40);mut(s=>{s.settings=s.settings||{};s.settings.title=v===DEF_TITLE?'':v})},
   close:()=>closeSheet(),
   mprev:()=>{viewYm=addM(viewYm,-1);render()},
   mnext:()=>{viewYm=addM(viewYm,1);render()},
