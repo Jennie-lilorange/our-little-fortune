@@ -414,6 +414,23 @@ body[data-season=mac] .srow .si{background:linear-gradient(160deg,#fffbe6,#fff1c
 body[data-season=mac] .lt.lz{background:#e9a920}body[data-season=mac] .sech{color:#d9a000}
 body[data-season=mac] .fab{background:#f6c22d;color:#fff;box-shadow:0 8px 20px rgba(235,180,40,.45)}
 .sheet .chips button[aria-pressed="true"]{background:var(--pink);color:#fff;border:none}
+
+/* hiệu ứng, album, báo cáo */
+.fwl{position:fixed;inset:0;pointer-events:none;z-index:50}
+.fwp{position:absolute;width:9px;height:9px;border-radius:50%;animation:fwa 1.25s ease-out forwards;box-shadow:0 0 6px currentColor}
+@keyframes fwa{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+#toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translate(-50%,-20px) scale(.9);background:#fff;color:var(--ink);padding:10px 18px;border-radius:99px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+#toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.lbanner{text-align:center;font-weight:800;background:linear-gradient(115deg,#ffe0f0,#fff3c4);margin-bottom:12px}
+.alb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.alb .ai{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--soft);border:0;display:grid;place-items:center;font-size:26px;color:var(--pink)}
+.alb .ai img{width:100%;height:100%;object-fit:cover}
+.alb .ai button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:14px;line-height:1}
+.alb .addp{border:2px dashed var(--line);cursor:pointer}
+.rp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.rp3 span{display:block;font-size:12px;color:var(--muted)}.rp3 b{font-size:15px}
+.good{color:#1fb88f}.badc{color:#ee5a6e}
+.rpsay{display:flex;gap:12px;align-items:center;font-weight:600;background:var(--soft)}.rpi img{width:52px;height:52px;display:block}
+@media (prefers-reduced-motion:reduce){.fwl,#toast{display:none}}
 </style>
 </head>
 <body>
