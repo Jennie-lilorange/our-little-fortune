@@ -636,7 +636,7 @@ function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go"
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const sea={auto:'Tự động',xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông',off:'Tắt hiệu ứng'}[seasonPref()]||'Tự động';
-  return`<div class="sgroup">${setRow('cd-chung','gear','Cài đặt chung','Tên, cách chia tiền, tên đầu trang')}${setRow('cd-giao-dien','sparkle','Giao diện',sea)}${setRow('cd-dong-bo','cash','Đồng bộ Google Sheet',gsCfg()?'Đã kết nối':'Chưa kết nối')}${setRow('cd-du-lieu','memo','Dữ liệu','Sao lưu, nhập, đặt lại')}</div>
+  return`<div class="sgroup">${setRow('cd-chung','gear2','Cài đặt chung','Tên, cách chia tiền, tên đầu trang')}${setRow('cd-giao-dien','palette','Giao diện',sea)}${setRow('cd-dong-bo','cloud','Đồng bộ Google Sheet',gsCfg()?'Đã kết nối':'Chưa kết nối')}${setRow('cd-du-lieu','box','Dữ liệu','Sao lưu, nhập, đặt lại')}</div>
   <div class="sgroup">${setRow('yeu','heart','Ngày yêu nhau')}${setRow('no','shake','Nợ nhau',Math.abs(n)>=1?esc(nm(n>0?'b':'a'))+' nợ '+esc(nm(n>0?'a':'b'))+' '+fm(Math.abs(n)):'Hai đứa không nợ nhau',open||'')}${setRow('ke-hoach','cal','Kế hoạch 2027')}${setRow('tra-no','wings','Trả nợ vay')}${setRow('muc-tieu','target','Mục tiêu tiết kiệm')}${setRow('phan-tich','chart','Phân tích')}</div>`;
 }
 function pgSetGeneral(){const d=D();return`<div class="card stack"><h2>Hai người</h2>
@@ -727,7 +727,7 @@ function loveCalc(start){
 }
 const LV=()=>{const l=D().love;return l&&l.start?l:null};
 const GSVG={f:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="6" r="3.600"/><path d="M8 9.600V15M5.200 12.600h5.600"/></svg>',m:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.400" cy="9.600" r="3.600"/><path d="M9 7l4.600-4.600M9.600 2.400h4v4"/></svg>'};
-const lvTags=p=>{const a=ageOf(p.birth),z=zodiac(p.birth);const g=p.g==='m'?'Nam':p.g==='f'?'Nữ':'';const t=[g,a!=null?a+' tuổi':''].filter(Boolean).join(' · ');return(t?`<span class="lt ${p.g==='m'?'lm':'lf'}">${p.g==='m'?GSVG.m:p.g==='f'?GSVG.f:''}${t}</span>`:'')+(z?`<span class="lt lz">${z.n}</span>`:'')};
+const lvTags=p=>{const a=ageOf(p.birth),z=zodiac(p.birth);const g='';const t=[g,a!=null?a+' tuổi':''].filter(Boolean).join(' · ');return(t?`<span class="lt ${p.g==='m'?'lm':'lf'}">${p.g==='m'?GSVG.m:p.g==='f'?GSVG.f:''}${t}</span>`:'')+(z?`<span class="lt lz">${z.n}</span>`:'')};
 const lvAv=(p,cls='')=>`<span class="lav ${cls}">${p&&p.photo?`<img src="${p.photo}" alt="">`:'<i>'+FL.teddy+'</i>'}</span>`;
 function loveCard(){
   const l=LV();
