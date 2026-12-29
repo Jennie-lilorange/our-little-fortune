@@ -19,3 +19,7 @@ Sổ hũ chi tiêu cho hai người: hạn mức từng hũ, thu chi, hóa đơn
 4. Trong app: **Thêm > Cài đặt > Đồng bộ Google Sheet**, dán link và mật khẩu, bấm Kết nối.
 
 Link và mật khẩu chỉ lưu trên máy bạn, không nằm trong code.
+
+## Sao lưu hằng tuần trong Google Sheet (cập nhật mới)
+
+Bản `Code.gs` mới tự thêm tab ẩn **Sao lưu tuần**: mỗi tuần một bản, giữ 8 bản gần nhất (không kèm ảnh). Để bật: mở Apps Script gắn với Sheet, dán lại toàn bộ `apps-script/Code.gs`, bấm **Triển khai > Quản lý triển khai > Chỉnh sửa (biểu tượng bút) > Phiên bản mới > Triển khai**. Link `/exec` giữ nguyên, mật khẩu TOKEN giữ nguyên.

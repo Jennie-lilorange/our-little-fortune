@@ -440,6 +440,7 @@ function pgHome(){
   ${heroCard(ym,M)}
   ${topCard(ym)}
   ${al.length?`<div class="stack">${al.join('')}</div>`:''}
+  <div class="card qk"><input id="qkin" type="text" placeholder="Ghi nhanh: ăn trưa 50k, xăng 100k..." autocomplete="off" enterkeyhint="go"><button class="btn pri sm" data-act="qkgo">Ghi</button></div>
   <div class="qa"><button data-act="addtx" data-type="out"><span class="ico cute">${FL.wings}</span>Ghi chi</button>
    <button data-act="addtx" data-type="in"><span class="ico cute">${FL.cash}</span>Ghi thu</button>
    <button data-act="go" data-to="ke-hoach"><span class="ico cute">${FL.cal}</span>Kế hoạch</button>
@@ -542,7 +543,7 @@ function pgGoals(){
     const months=Math.max(1,(+x.deadline.slice(0,4)-(+CUR.slice(0,4)))*12+(+x.deadline.slice(5,7))-(+CUR.slice(5,7)));
     const need=Math.max(0,x.target-x.saved);
     return`<div class="card"><div class="sec"><h2>${esc(x.name)}</h2><span class="pill ${p>=100?'ok':''}">${Math.round(p)}%</span></div>
-    <div class="bigbar"><i style="width:${p}%"></i></div>
+    <div class="gtrack"><div class="bigbar"><i style="width:${p}%"></i></div><span class="gchick" style="left:calc(${Math.min(94,Math.max(2,p))}% - 14px)">${FL.chick}</span><span class="gflag">${p>=100?FL.heart:FL.sparkle}</span></div>
     <div class="jfoot" style="margin-top:0"><div class="l"><b>${fm(x.saved)}</b> / ${fm(x.target)}</div><div class="r">Hạn ${dLabel(x.deadline)}/${x.deadline.slice(0,4)}</div></div>
     ${need>0&&x.deadline?`<div class="muted" style="margin-top:6px">Còn thiếu ${fm(need)}, mỗi tháng góp khoảng ${fm(need/months)} để kịp hạn.</div>`:'<div class="muted" style="margin-top:6px">Đã đủ mục tiêu.</div>'}
     <div class="acts" style="margin-top:10px"><button class="btn sm" data-act="goal" data-id="${x.id}">Sửa</button><button class="btn pri sm" data-act="contrib" data-id="${x.id}">Góp thêm</button></div></div>`}).join('')||'<div class="card empty">Chưa có mục tiêu nào</div>'}
@@ -633,7 +634,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Hóa đơn sắp phải trả</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=38;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=39;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -651,7 +652,7 @@ function pgSetGeneral(){const d=D();return`<div class="card stack"><h2>Hai ngư�
   ${titleCard()}`}
 function pgSetLook(){return seasonCard()}
 function pgSetSync(){return sheetCard()}
-function pgSetData(){return`${bkCard()}<div class="card stack"><h2>Dữ liệu</h2>
+function pgSetData(){return`${pinCard()}${bkCard()}<div class="card stack"><h2>Dữ liệu</h2>
    <button class="btn" data-act="resetcaps">Đặt lại hạn mức theo đề xuất</button>
    <button class="btn" data-act="export">Sao chép dữ liệu (JSON)</button>
    <button class="btn" data-act="import">Nhập dữ liệu (JSON)</button>
@@ -940,6 +941,42 @@ function pgReport(){
   <div class="card stack"><h2>Hũ chi lố</h2>${over.map(x=>`<div class="pr"><span>${esc(x.j.name)}</span><b class="badc">lố ${fm(x.s.spent-x.s.cap)}</b></div>`).join('')||'<div class="muted ctr">Không hũ nào lố 🎉</div>'}</div>
   <div class="card rpsay"><span class="rpi">${FL.chick}</span><div>${esc(say)}</div></div>`;
 }
+
+/* ---------- Ghi nhanh một câu ---------- */
+function qkParse(t){
+  const raw=String(t||'').trim();if(!raw)return null;
+  const lw=raw.toLowerCase().replace(/(\d+)\s*(tr|triệu|trieu)\s*(\d)(?!\d)/,(x,a,u,b)=>a+'.'+b+' '+u);
+  const m=lw.match(/(\d+(?:[.,]\d+)?)\s*(triệu|trieu|tr|nghìn|nghin|ngàn|ngan|k|đ|d)?(?=\s|$|[^\d])/);
+  let amt=0,note=raw;
+  if(m){let v=parseFloat(m[1].replace(',','.'));const u=m[2]||'';
+    if(/^(tr|triệu|trieu)$/.test(u))v*=1e6;else if(/^(k|nghìn|nghin|ngàn|ngan)$/.test(u))v*=1e3;else if(v<1000)v*=1e3;
+    amt=Math.round(v);note=lw.replace(m[0],'').replace(/\s+/g,' ').trim()||raw}
+  const low=raw.toLowerCase(),jars=D().jars.filter(j=>!j.saving);
+  const rules=[[/xăng|xang|đổ xăng|gửi xe/,'xăng'],[/điện|nước|wifi|internet/,'điện'],[/tiền nhà|thuê nhà|nhà trọ/,'nhà'],[/cuối tuần|nhà hàng|đi chơi|buffet|lẩu|nướng/,'ngoài'],[/quà|sinh nhật/,'quà'],[/phim|game|vé|karaoke/,'giải trí'],[/netflix|spotify|đăng ký|youtube|icloud/,'đăng ký'],[/ăn|cơm|phở|bún|cafe|cà phê|trà sữa|chợ|siêu thị|đồ ăn/,'ăn uống']];
+  let jar=jars[0];
+  for(const [re,kw] of rules){if(re.test(low)){const f=jars.find(j=>j.name.toLowerCase().includes(kw));if(f){jar=f;break}}}
+  return{amt,note,jar};
+}
+/* ---------- Khóa app bằng mã số ---------- */
+const PIN_KEY='olf-pin';
+async function pinHash(p){const b=new TextEncoder().encode('olf|'+p);const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinOn=()=>{try{return!!localStorage.getItem(PIN_KEY)}catch(e){return false}};
+let pinHiddenAt=0;
+function lockScreen(){
+  if(!pinOn()||document.getElementById('lockscr'))return;
+  const d=document.createElement('div');d.id='lockscr';
+  d.innerHTML=`<div class="lkbox"><div class="lkchick">${FL.chick}</div><h2>Nhập mã số</h2><div class="lkdots"><i></i><i></i><i></i><i></i></div><div class="lkmsg"></div><div class="lkpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
+  document.body.appendChild(d);let buf='';
+  const dots=d.querySelectorAll('.lkdots i'),msg=d.querySelector('.lkmsg');
+  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(k==='⌫')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;
+    dots.forEach((x,i)=>x.classList.toggle('on',i<buf.length));
+    if(buf.length===4){const ok=(await pinHash(buf))===localStorage.getItem(PIN_KEY);
+      if(ok){d.remove()}else{msg.textContent='Sai mã rồi, thử lại nhé';buf='';d.classList.add('shake');setTimeout(()=>{d.classList.remove('shake');dots.forEach(x=>x.classList.remove('on'))},350)}}});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pinHiddenAt=Date.now();else if(pinOn()&&pinHiddenAt&&Date.now()-pinHiddenAt>30000)lockScreen()});
+const pinCard=()=>`<div class="card stack"><h2>Khóa app</h2><div class="muted">Đặt mã 4 số. Mở lại app sau 30 giây sẽ hỏi mã. Mã chỉ lưu trên máy này. Nếu quên mã, xóa icon app và thêm lại, dữ liệu vẫn còn trong Google Sheet.</div>
+  ${pinOn()?`<div class="pr"><span>Đang bật</span><button class="btn" data-act="pinoff">Tắt khóa</button></div>`:`<label class="f">Mã mới (4 số)<input type="password" inputmode="numeric" maxlength="4" id="pinnew" placeholder="••••"></label><button class="btn pri" data-act="pinset">Bật khóa</button>`}</div>`;
 const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
 const SUB=['cd-lap','bao-cao','cd-chung','cd-giao-dien','cd-dong-bo','cd-du-lieu','yeu','no','muc-tieu','phan-tich','ke-hoach','tra-no'];
 const TABS=[['tong-quan','chart','Tổng quan'],['hu','jar','Hũ'],['thu-chi','memo','Thu chi'],['hoa-don','receipt','Hóa đơn'],['them','gear','Cài đặt']];
@@ -1168,6 +1205,11 @@ const A={
       S=ensure(o);save();toast('Đã khôi phục 🌸');render()}catch(e){toast('Chưa khôi phục được')}},
   fwnow:()=>fireworks(),
   albdel:el=>{const i=+el.dataset.i;mut(s=>{if(s.love&&s.love.album)s.love.album.splice(i,1)})},
+  qkgo:()=>{const el=document.getElementById('qkin');const p=qkParse(el&&el.value);if(!p){toast('Gõ một câu, ví dụ: ăn trưa 50k');return}
+    openTx({type:'out',jar:p.jar.id});form.amount=p.amt?String(p.amt):'';form.note=p.note;drawSheet(true)},
+  pinset:async()=>{const v=(document.getElementById('pinnew')||{}).value||'';if(!/^\d{4}$/.test(v)){toast('Mã gồm đúng 4 số');return}
+    localStorage.setItem(PIN_KEY,await pinHash(v));toast('Đã bật khóa 🔒');render()},
+  pinoff:()=>{localStorage.removeItem(PIN_KEY);toast('Đã tắt khóa');render()},
   sakside:el=>{try{localStorage.setItem('olf-sakura',el.dataset.v)}catch(e){}applySeason();render()},
   season:el=>{try{localStorage.setItem('olf-season',el.dataset.v)}catch(e){}applySeason();render()},
   savetitle:()=>{const v=($('#sfx').value||'').trim().slice(0,40);mut(s=>{s.settings=s.settings||{};s.settings.title=v===DEF_TITLE?'':v})},
@@ -1387,9 +1429,10 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.name){const k=t.dataset.name,v=t.value.trim();if(v)mut(s=>{s.people[k]=v.slice(0,20)});else render()}
   else if(t.dataset&&t.dataset.f&&t.tagName==='SELECT'){form[t.dataset.f]=t.value;if(live)live()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target&&e.target.id==='qkin')A.qkgo()});
 window.addEventListener('hashchange',()=>{closeSheet();render()});
 render();
+lockScreen();
 
 
 /* ---------- thanh cuộn hình gà con ---------- */

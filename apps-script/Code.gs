@@ -59,6 +59,7 @@ function doPost(e) {
       (b.writes || []).forEach(function (w) {
         if (w.values && w.values.length) ss.getRange(w.range).setValues(w.values);
       });
+      try { weeklyBackup_(json2); } catch (be) {}
       return out_({ ok: true, at: Number(b.at) || Date.now() });
     }
     return out_({ ok: false, error: 'action' });
@@ -67,6 +68,32 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+
+/**
+ * Mỗi tuần lưu thêm một bản vào tab "Sao lưu tuần" (giữ 8 bản gần nhất).
+ * Không kèm ảnh để nhẹ. Hàng: ngày giờ, rồi JSON chia nhiều ô.
+ */
+function weeklyBackup_(json) {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName('Sao lưu tuần');
+  if (!sh) { sh = ss.insertSheet('Sao lưu tuần'); sh.hideSheet(); }
+  var last = sh.getLastRow();
+  if (last > 0) {
+    var t = Number(sh.getRange(last, 2).getValue()) || 0;
+    if (Date.now() - t < 7 * 864e5) return;
+  }
+  var o = JSON.parse(json);
+  (function strip(x) {
+    if (!x || typeof x !== 'object') return;
+    ['photos', 'album', 'photo'].forEach(function (k) { delete x[k]; });
+    Object.keys(x).forEach(function (k) { strip(x[k]); });
+  })(o);
+  var j = JSON.stringify(o), row = [new Date(), Date.now()];
+  for (var p = 0; p < j.length && row.length < 30; p += 40000) row.push(j.substr(p, 40000));
+  sh.appendRow(row);
+  var n = sh.getLastRow();
+  if (n > 8) sh.deleteRows(1, n - 8);
 }
 
 function doGet() {
