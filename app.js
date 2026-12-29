@@ -635,9 +635,11 @@ function pgStatsMonth(){
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
-  const sea={auto:'Tự động',xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông',off:'Tắt hiệu ứng'}[seasonPref()]||'Tự động';
-  return`<div class="sgroup">${setRow('cd-chung','gear2','Cài đặt chung','Tên, cách chia tiền, tên đầu trang')}${setRow('cd-giao-dien','palette','Giao diện',sea)}${setRow('cd-dong-bo','cloud','Đồng bộ Google Sheet',gsCfg()?'Đã kết nối':'Chưa kết nối')}${setRow('cd-du-lieu','box','Dữ liệu','Sao lưu, nhập, đặt lại')}</div>
-  <div class="sgroup">${setRow('yeu','heart','Ngày yêu nhau')}${setRow('no','shake','Nợ nhau',Math.abs(n)>=1?esc(nm(n>0?'b':'a'))+' nợ '+esc(nm(n>0?'a':'b'))+' '+fm(Math.abs(n)):'Hai đứa không nợ nhau',open||'')}${setRow('ke-hoach','cal','Kế hoạch 2027')}${setRow('tra-no','wings','Trả nợ vay')}${setRow('muc-tieu','target','Mục tiêu tiết kiệm')}${setRow('phan-tich','chart','Phân tích')}</div>`;
+  const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
+  const sh=x=>`<div class="sech"><span>${x}</span></div>`;
+  return`${sh('Cài đặt')}<div class="mgrid">${t('cd-chung','gear2','Cài đặt chung')}${t('cd-giao-dien','palette','Giao diện')}${t('cd-dong-bo','cloud','Đồng bộ Google Sheet')}${t('cd-du-lieu','box','Dữ liệu')}</div>
+  ${sh('Tiện ích')}<div class="mgrid">${t('yeu','heart','Ngày yêu nhau')}${t('no','shake','Nợ nhau',open||'')}${t('ke-hoach','cal','Kế hoạch 2027')}${t('tra-no','wings','Trả nợ vay')}${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','chart','Phân tích')}</div>
+  <div class="muted ctr" style="margin-top:10px">${Math.abs(n)>=1?esc(nm(n>0?'b':'a'))+' nợ '+esc(nm(n>0?'a':'b'))+' '+fm(Math.abs(n)):'Hai đứa không nợ nhau'}</div>`;
 }
 function pgSetGeneral(){const d=D();return`<div class="card stack"><h2>Hai người</h2>
    <label class="f">Người thứ nhất<input type="text" data-name="a" value="${esc(d.people.a)}" maxlength="20"></label>
