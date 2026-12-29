@@ -641,6 +641,7 @@ function pgSettings(){
    <div class="seg"><button data-act="split" data-v="half" aria-pressed="${d.settings.split==='half'}">Chia đôi</button><button data-act="split" data-v="income" aria-pressed="${d.settings.split==='income'}">Theo thu nhập</button></div>
    <div class="muted">Ảnh hưởng tới phần chi chung của mỗi người và số tiền cần chuyển cho nhau.</div></div>
   ${sheetCard()}
+  ${titleCard()}
   ${seasonCard()}
   <div class="card stack"><h2>Dữ liệu</h2>
    <button class="btn" data-act="resetcaps">Đặt lại hạn mức theo đề xuất</button>
@@ -785,6 +786,7 @@ function loveForm(){
    ${errLine()}
    <div class="acts"><button class="btn pri" data-act="lovesave">Lưu</button></div></div>`;
 }
+const appTitle=()=>{const x=((D().settings||{}).suffix||'').trim();return 'Our Little Fortune'+(x?' - '+x:'')};
 /* ---------- Giao diện theo mùa (lưu trên từng máy) ---------- */
 const SEASONS={xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông'};
 const seasonPref=()=>{try{return localStorage.getItem('olf-season')||'auto'}catch(e){return'auto'}};
@@ -812,6 +814,9 @@ function applySeason(){
   }
   fx.innerHTML=h;
 }
+const titleCard=()=>`<div class="card stack"><h2>Tên ở đầu trang</h2><div class="muted">Hiện ngay sau chữ Our Little Fortune.</div>
+  <label class="f">Chữ thêm<input type="text" id="sfx" value="${esc(((D().settings||{}).suffix)||'')}" placeholder="Ví dụ: Pyn &amp; Quýt" maxlength="30" autocomplete="off"></label>
+  <button class="btn pri" data-act="savetitle">Lưu</button></div>`;
 const seasonCard=()=>{const p=seasonPref(),cur=seasonNow();
   const o=[['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
   return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">Đang là mùa ${SEASONS[cur]}. Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
@@ -825,7 +830,7 @@ let lastRoute='';
 function render(){
   const r=route(),pg=PAGES[r];
   const sub=SUB.includes(r);
-  $('#bar').innerHTML=`<div style="display:flex;align-items:center;gap:10px">${sub?`<button class="ib" data-act="go" data-to="them" aria-label="Quay lại">${I('back')}</button>`:''}<div><h1>${pg[1]}</h1>${r==='tong-quan'?`<div class="sub">Hôm nay ${dLabel(TODAY)}/${TODAY.slice(0,4)}</div>`:''}</div></div><div class="bdeco" aria-hidden="true"><span>${FL.cal}</span><span>${FL.sparkle}</span><span>${FL.cash}</span></div>`;
+  $('#bar').innerHTML=`<div style="display:flex;align-items:center;gap:10px">${sub?`<button class="ib" data-act="go" data-to="them" aria-label="Quay lại">${I('back')}</button>`:''}<div><h1>${r==='tong-quan'?esc(appTitle()):pg[1]}</h1>${r==='tong-quan'?`<div class="sub">Hôm nay ${dLabel(TODAY)}/${TODAY.slice(0,4)}</div>`:''}</div></div><div class="bdeco" aria-hidden="true"><span>${FL.cal}</span><span>${FL.sparkle}</span><span>${FL.cash}</span></div>`;
   $('#page').innerHTML=pg[0]();
   const tab=sub?'them':r;
   $('#tabs').innerHTML=TABS.map(t=>`<button data-act="go" data-to="${t[0]}" ${t[0]===tab?'aria-current="page"':''}><span class="ti">${FL[t[1]]}</span>${t[2]}</button>`).join('');
@@ -1022,6 +1027,7 @@ const A={
       a:{photo:(o.a||{}).photo,name:(form.na||'').trim(),birth:form.ba||'',g:form.ga||''},b:{photo:(o.b||{}).photo,name:(form.nb||'').trim(),birth:form.bb||'',g:form.gb||''}}});
     closeSheet();render()},
   season:el=>{try{localStorage.setItem('olf-season',el.dataset.v)}catch(e){}applySeason();render()},
+  savetitle:()=>{const v=($('#sfx').value||'').trim().slice(0,30);mut(s=>{s.settings=s.settings||{};s.settings.suffix=v})},
   close:()=>closeSheet(),
   mprev:()=>{viewYm=addM(viewYm,-1);render()},
   mnext:()=>{viewYm=addM(viewYm,1);render()},
