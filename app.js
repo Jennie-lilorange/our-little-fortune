@@ -722,15 +722,15 @@ function loveCalc(start){
   return{days,y,m,w:Math.floor(dd/7),d:dd%7};
 }
 const LV=()=>{const l=D().love;return l&&l.start?l:null};
-const lvTags=(p,g)=>{const a=ageOf(p.birth),z=zodiac(p.birth);return(p.g||a!=null?`<span class="lt ${p.g==='m'?'lm':'lf'}">${p.g==='m'?'♂':p.g==='f'?'♀':''}${a!=null?' '+a:''}</span>`:'')+(z?`<span class="lt lz">${z.s} ${z.n}</span>`:'')};
-const lvAv=(p,cls='')=>`<span class="lav ${cls}">${p&&p.photo?`<img src="${p.photo}" alt="">`:'<i>🐷</i>'}</span>`;
+const lvTags=p=>{const a=ageOf(p.birth),z=zodiac(p.birth);const g=p.g==='m'?'Nam':p.g==='f'?'Nữ':'';const t=[g,a!=null?a+' tuổi':''].filter(Boolean).join(' · ');return(t?`<span class="lt ${p.g==='m'?'lm':'lf'}">${t}</span>`:'')+(z?`<span class="lt lz">${z.n}</span>`:'')};
+const lvAv=(p,cls='')=>`<span class="lav ${cls}">${p&&p.photo?`<img src="${p.photo}" alt="">`:'<i>'+FL.teddy+'</i>'}</span>`;
 function loveCard(){
   const l=LV();
-  if(!l)return`<button class="lcard lempty" data-act="go" data-to="yeu"><span class="lh pulse">❤️</span><span><b>Đếm ngày yêu nhau</b><br><small>Bấm để thêm ngày bắt đầu, ảnh và tên hai bạn</small></span></button>`;
+  if(!l)return`<button class="lcard lempty" data-act="go" data-to="yeu"><span class="lh pulse">${FL.heart}</span><span><b>Đếm ngày yêu nhau</b><br><small>Bấm để thêm ngày bắt đầu, ảnh và tên hai bạn</small></span></button>`;
   const c=loveCalc(l.start),a=l.a||{},b=l.b||{};
   return`<button class="lcard" data-act="go" data-to="yeu" aria-label="Xem chi tiết ngày yêu nhau">
    <span class="lp">${lvAv(a)}<span class="ln">${esc(a.name||'Bạn A')}</span><span class="ltg">${lvTags(a)}</span></span>
-   <span class="lm2"><span class="lh pulse">❤️</span><b>${c.days.toLocaleString('vi-VN')}</b><small>ngày</small></span>
+   <span class="lm2"><span class="lh pulse">${FL.heart}</span><b>${c.days.toLocaleString('vi-VN')}</b><small>ngày</small></span>
    <span class="lp">${lvAv(b)}<span class="ln">${esc(b.name||'Bạn B')}</span><span class="ltg">${lvTags(b)}</span></span></button>`;
 }
 function pgLove(){
@@ -744,7 +744,7 @@ function pgLove(){
   return`<div class="lv">
    <div class="lcol"><div class="lgrid">${slots}</div>
     <div class="lcirc"><div class="lmsg">${esc(l.m1||'Yêu nhau được')}</div><div class="lbig">${c.days.toLocaleString('vi-VN')}</div><div class="lmsg">${esc(l.m2||'ngày rồi')}</div></div></div>
-   <div class="lpeople"><div class="lpp">${lvAv(a,'big')}<b>${esc(a.name||'Bạn A')}</b><span class="ltg">${lvTags(a)}</span></div><span class="lh pulse">❤️</span><div class="lpp">${lvAv(b,'big')}<b>${esc(b.name||'Bạn B')}</b><span class="ltg">${lvTags(b)}</span></div></div>
+   <div class="lpeople"><div class="lpp">${lvAv(a,'big')}<b>${esc(a.name||'Bạn A')}</b><span class="ltg">${lvTags(a)}</span></div><span class="lh pulse">${FL.heart}</span><div class="lpp">${lvAv(b,'big')}<b>${esc(b.name||'Bạn B')}</b><span class="ltg">${lvTags(b)}</span></div></div>
    <div class="lt4"><div><b>${c.y}</b><span>Năm</span></div><div><b>${c.m}</b><span>Tháng</span></div><div><b>${c.w}</b><span>Tuần</span></div><div><b>${c.d}</b><span>Ngày</span></div></div>
    <div class="lrow"><span class="ldate">${l.start.split('-').reverse().join('-')}</span><span class="lclock" id="lvclock">${lvClock()}</span></div>
    <div class="card stack"><h2>Mốc sắp tới</h2>
