@@ -109,6 +109,7 @@ const D=()=>S||SEED;
 const nm=k=>k==='both'?'Chung':D().people[k];
 let db=null;
 function save(){
+  if(S)S.at=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(db&&S)db.doc('app/main').set({json:JSON.stringify(S),at:Date.now()}).catch(()=>{});
   try{scheduleSheet()}catch(e){}
@@ -122,13 +123,10 @@ const mut=fn=>{if(!S)S=mkSeed();fn(S);save();render()};
   })}catch(e){}
 })();
 
-/* ---------- Google Sheet sync (viewer's own connector, no secrets in code) ---------- */
-const SHEET_ID='';
-const SHEET_SERVERS=['Google Sheets','Google_Sheets'];
-let mcpC=null,sheetSt={busy:false,ok:null,msg:'',at:0},sheetTimer=null,sheetSrv=null;
-(async()=>{try{mcpC=await claude.use('mcp')}catch(e){mcpC=null}setTimeout(()=>render&&render(),0)})();
-const sheetAuto=()=>{try{return localStorage.getItem('olf-sheet-auto')==='1'}catch(e){return false}};
-function scheduleSheet(){if(!mcpC||!sheetAuto())return;clearTimeout(sheetTimer);sheetTimer=setTimeout(()=>syncSheet(true),5000)}
+/* ---------- Đồng bộ qua Google Sheet (Apps Script của bạn; link và mật khẩu chỉ nằm trên máy, không nằm trong code) ---------- */
+const GS_KEY='olf-gs';
+const gsCfg=()=>{try{return JSON.parse(localStorage.getItem(GS_KEY)||'null')}catch(e){return null}};
+let gsSt={busy:false,ok:null,msg:'',at:0},gsTimer=null,gsRemoteAt=0;
 const serialD=ds=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(ds||'');return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/86400000)+25569:''};
 function sheetPayload(){
   const d=D();
@@ -144,43 +142,57 @@ function sheetPayload(){
   const loans=[];for(let i=0;i<2;i++){const l=(d.loans||[])[i];loans.push(l?[l.name,nm(l.owner),l.balance,l.pay,(l.rate||0)/100,serialD((l.start||'2027-01')+'-01')]:['','','','','',''])}
   return{jr,cap,inc,txs,bills,paid,debts,loans};
 }
-async function callSheet(tool,input){
-  const names=sheetSrv?[sheetSrv]:SHEET_SERVERS;let last;
-  for(const sv of names){
-    try{const r=await mcpC.callTool(sv,tool,input);sheetSrv=sv;return r}
-    catch(e){last=e;const t=String(e&&e.code||'')+' '+String(e&&e.message||'');if(!/not_connected|unknown|no such|server/i.test(t))throw e}
-  }
-  throw last;
+
+async function gsCall(body){
+  const c=gsCfg();if(!c)throw new Error('Chưa nhập link và mật khẩu');
+  const r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({token:c.token},body))});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error==='token'?'Mật khẩu chưa đúng':(j.error||'Lỗi không rõ'));
+  return j;
 }
-async function syncSheet(quiet){
-  if(sheetSt.busy)return;
-  if(!mcpC){sheetSt={busy:false,ok:false,msg:'Trang này chưa được phép dùng Google Sheet trong chat này. Mở lại bằng link gốc và bấm Cho phép khi hỏi.',at:Date.now()};render();return}
-  sheetSt={busy:true,ok:null,msg:'Đang ghi lên Sheet…',at:Date.now()};if(!quiet)render();
+function gsBatch(){
+  const p=sheetPayload(),w=[],cl=["'Thu chi'!A5:F1000"],P=(range,values)=>w.push({range,values});
+  P("'Danh mục'!A4:D18",p.jr);P("'Kế hoạch hũ'!D5:O19",p.cap);P("'Tổng quan'!A6:C11",p.inc);
+  if(p.txs.length)P("'Thu chi'!A5:F"+(4+p.txs.length),p.txs);
+  P("'Hóa đơn và nợ'!A5:D24",p.bills);P("'Hóa đơn và nợ'!F5:F24",p.paid);P("'Hóa đơn và nợ'!A29:E40",p.debts);P("'Hóa đơn và nợ'!A46:F47",p.loans);
+  return{writes:w,clears:cl};
+}
+const gsTime=()=>{const t=new Date();return pad(t.getHours())+':'+pad(t.getMinutes())};
+function scheduleSheet(){if(!gsCfg())return;clearTimeout(gsTimer);gsTimer=setTimeout(()=>gsPush(true),3000)}
+async function gsPush(quiet){
+  if(!gsCfg()||gsSt.busy||!S)return;
+  gsSt={busy:true,ok:null,msg:'Đang lưu lên Sheet…',at:Date.now()};if(!quiet)render();
   try{
-    const p=sheetPayload(),w=(range,values)=>callSheet('update_values',{spreadsheetId:SHEET_ID,range,values});
-    await callSheet('batch_clear_values',{spreadsheetId:SHEET_ID,ranges:["'Thu chi'!A5:F1000"]});
-    await w("'Danh mục'!A4:D18",p.jr);
-    await w("'Kế hoạch hũ'!D5:O19",p.cap);
-    await w("'Tổng quan'!A6:C11",p.inc);
-    if(p.txs.length)await w("'Thu chi'!A5:F"+(4+p.txs.length),p.txs);
-    await w("'Hóa đơn và nợ'!A5:D24",p.bills);
-    await w("'Hóa đơn và nợ'!F5:F24",p.paid);
-    await w("'Hóa đơn và nợ'!A29:E40",p.debts);
-    await w("'Hóa đơn và nợ'!A46:F47",p.loans);
-    const t=new Date();
-    sheetSt={busy:false,ok:true,msg:'Đã ghi lên Sheet lúc '+pad(t.getHours())+':'+pad(t.getMinutes()),at:Date.now()};
-    if(!quiet){try{localStorage.setItem('olf-sheet-auto','1')}catch(e){}}
-  }catch(e){
-    sheetSt={busy:false,ok:false,msg:'Chưa ghi được: '+String((e&&e.message)||e).slice(0,140),at:Date.now()};
-  }
+    const at=S.at||Date.now();
+    const r=await gsCall(Object.assign({action:'save',json:JSON.stringify(S),at,baseAt:gsRemoteAt},gsBatch()));
+    if(r.conflict){gsSt={busy:false,ok:false,msg:'Bạn kia vừa sửa nên mình đã tải bản mới nhất. Nếu thiếu thay đổi vừa rồi thì nhập lại giúp nhé.',at:Date.now()};
+      S=ensure(JSON.parse(r.json));gsRemoteAt=r.at;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+    else{gsRemoteAt=at;gsSt={busy:false,ok:true,msg:'Đã lưu lên Sheet lúc '+gsTime(),at:Date.now()}}
+  }catch(e){gsSt={busy:false,ok:false,msg:'Chưa lưu được: '+String((e&&e.message)||e).slice(0,120),at:Date.now()}}
   render();
 }
-const sheetCard=()=>'';const _sheetCardOld=()=>`<div class="card stack"><h2>Google Sheet</h2>
-   <div class="muted">Web là nơi ghi chính. Bấm nút dưới đây, Sheet sẽ hiện y như web: hũ, hạn mức, thu chi, hóa đơn, nợ. Sheet tự tính lại biểu đồ.</div>
-   <button class="btn pri" data-act="sheetsync"${sheetSt.busy?' disabled':''}>${sheetSt.busy?'Đang ghi…':'Đồng bộ lên Google Sheet'}</button>
-   ${sheetSt.msg?`<div class="muted" style="color:${sheetSt.ok===false?'var(--bad)':'var(--ok)'}">${esc(sheetSt.msg)}</div>`:''}
-   <button class="btn" data-act="sheetauto">${sheetAuto()?'Tự đồng bộ: đang bật (bấm để tắt)':'Tự đồng bộ: đang tắt (bấm để bật)'}</button>
-   <a class="btn" href="https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Mở Google Sheet</a></div>`;
+async function gsPull(quiet){
+  if(!gsCfg()||gsSt.busy)return;
+  try{
+    const r=await gsCall({action:'get'});
+    if(!r.json){if(S)await gsPush(true);return}
+    gsRemoteAt=r.at||0;
+    if(!S||gsRemoteAt>(S.at||0)){S=ensure(JSON.parse(r.json));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      gsSt={busy:false,ok:true,msg:'Đã tải bản mới nhất lúc '+gsTime(),at:Date.now()};render()}
+    else if((S.at||0)>gsRemoteAt)await gsPush(true);
+    else if(!quiet){gsSt={busy:false,ok:true,msg:'Đã khớp với Sheet lúc '+gsTime(),at:Date.now()};render()}
+  }catch(e){if(!quiet){gsSt={busy:false,ok:false,msg:'Chưa kết nối được: '+String((e&&e.message)||e).slice(0,120),at:Date.now()};render()}}
+}
+setTimeout(()=>gsPull(true),400);
+setInterval(()=>{if(!document.hidden)gsPull(true)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)gsPull(true)});
+const sheetCard=()=>{const c=gsCfg();return`<div class="card stack"><h2>Đồng bộ Google Sheet</h2>
+   <div class="muted">${c?'Đang kết nối. Mỗi thay đổi tự lưu lên Sheet sau vài giây, và máy của bạn kia sẽ tự lấy số mới.':'Dán link và mật khẩu từ Apps Script để hai máy dùng chung số liệu và có bản sao lưu trên Sheet.'}</div>
+   ${c?'':`<label>Link Apps Script<input id="gsurl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+   <label>Mật khẩu<input id="gstok" type="password" autocomplete="off"></label>
+   <button class="btn pri" data-act="gsconnect">Kết nối</button>`}
+   ${c?`<button class="btn pri" data-act="gssync"${gsSt.busy?' disabled':''}>Đồng bộ ngay</button><button class="btn danger" data-act="gsoff">Ngắt kết nối trên máy này</button>`:''}
+   ${gsSt.msg?`<div class="muted" style="color:${gsSt.ok===false?'var(--bad)':'var(--ok)'}">${esc(gsSt.msg)}</div>`:''}</div>`};
 
 /* ---------- calculations ---------- */
 const START='2027-01';
@@ -1072,10 +1084,12 @@ const A={
   resetcaps:()=>confirmSheet('Đặt lại hạn mức các hũ về mức đề xuất ban đầu?',()=>mut(s=>{const sd=mkSeed();s.jars.forEach(j=>{const o=sd.jars.find(x=>x.id===j.id);if(o)j.cap=o.cap});s.plan=sd.plan})),
   resetsample:()=>confirmSheet('Nạp lại dữ liệu tháng 12 sẽ thay toàn bộ dữ liệu đang có. Tiếp tục?',()=>{S=mkSeed();save();render()}),
   clearall:()=>confirmSheet('Xóa hết khoản thu chi, hóa đơn, nợ và mục tiêu? Hũ và hạn mức được giữ lại.',()=>mut(s=>{s.txs=[];s.bills=[];s.debts=[];s.goals=[];s.fund={};s.done={}})),
-  sheetsync:()=>syncSheet(false),
-  sheetauto:()=>{try{localStorage.setItem('olf-sheet-auto',sheetAuto()?'0':'1')}catch(e){}render()},
-  import:()=>{form={};openSheet('Nhập dữ liệu',()=>`<div class="muted">Dán dữ liệu đã sao chép từ bản cũ vào ô dưới, rồi bấm Nhập. Dữ liệu hiện tại sẽ được thay thế.</div><textarea id="impta" placeholder="Dán JSON ở đây"></textarea><div class="acts"><button class="btn pri" data-act="doimport">Nhập</button></div><div id="impstat" class="muted"></div>`)},
-  doimport:()=>{const st=$('#impstat');try{const o=JSON.parse($('#impta').value);if(!o||!o.jars||!o.people)throw 0;S=ensure(o);save();closeSheet&&closeSheet();render()}catch(e){st.textContent='Dữ liệu này chưa đúng định dạng, bạn thử sao chép lại từ bản cũ nhé.'}},
+  gsconnect:async()=>{const u=($('#gsurl').value||'').trim(),t=($('#gstok').value||'').trim();
+    if(!/^https:\/\/script\.google\.com\//.test(u)||!t){gsSt={busy:false,ok:false,msg:'Link phải bắt đầu bằng https://script.google.com/ và cần có mật khẩu.',at:Date.now()};render();return}
+    try{localStorage.setItem(GS_KEY,JSON.stringify({url:u,token:t}))}catch(e){}
+    gsSt={busy:false,ok:null,msg:'Đang kết nối…',at:Date.now()};render();await gsPull(false);if(gsSt.ok===false){try{localStorage.removeItem(GS_KEY)}catch(e){}render()}},
+  gssync:()=>{gsPull(false).then(()=>gsPush(false))},
+  gsoff:()=>{try{localStorage.removeItem(GS_KEY)}catch(e){}gsSt={busy:false,ok:null,msg:'',at:0};render()},
   export:()=>{
     const json=JSON.stringify(D());form={};
     openSheet('Sao chép dữ liệu',()=>`<textarea readonly id="expta">${esc(json)}</textarea><div class="acts"><button class="btn pri" data-act="copyjson">Sao chép</button></div><div id="copystat" class="muted"></div>`);
