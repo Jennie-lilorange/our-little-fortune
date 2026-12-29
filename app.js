@@ -713,7 +713,7 @@ const ageOf=b=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(b||'');if(!m)return null
 function loveCalc(start){
   const s=new Date(start+'T00:00:00'),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
   if(isNaN(s)||s>t)return{days:0,y:0,m:0,w:0,d:0,future:!isNaN(s)&&s>t};
-  const days=Math.round((t-s)/864e5);
+  const days=Math.round((t-s)/864e5)+1;
   let y=t.getFullYear()-s.getFullYear(),m=t.getMonth()-s.getMonth(),dd=t.getDate()-s.getDate();
   if(dd<0){m--;dd+=new Date(t.getFullYear(),t.getMonth(),0).getDate()}
   if(m<0){y--;m+=12}
