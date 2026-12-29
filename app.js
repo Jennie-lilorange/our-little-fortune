@@ -633,7 +633,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Hóa đơn sắp phải trả</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=32;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=33;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -810,6 +810,7 @@ const FXSVG={
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
   document.body.dataset.season=s;document.body.dataset.sak=sakuraSide();
+  {const tc={xuan:'#f8a5c5',he:'#78d2f3',thu:'#fbb76f',dong:'#9fb1f6'}[s],m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
   let fx=document.getElementById('fx');
   if(p==='off'){if(fx)fx.remove();return}
   if(!fx){fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx)}
