@@ -399,7 +399,7 @@ function heroCard(ym,M){
   const ds=D().jars.filter(j=>j.dueDay).map(j=>({j,nd:nextDue(j)})).filter(x=>x.nd).sort((x,y)=>x.nd.localeCompare(y.nd));
   const nx=ds[0],dd=nx?daysBetween(TODAY,nx.nd):null;
   const hr=new Date().getHours();
-  return`<div class="hero"><div class="ht"><div class="hs">${hr<11?'Chào buổi sáng':hr<18?'Chào buổi chiều':'Chào buổi tối'}</div><div class="hn">${esc(nm('a'))} và ${esc(nm('b'))}</div>
+  return loveCard()+`<div class="hero"><div class="ht"><div class="hs">${hr<11?'Chào buổi sáng':hr<18?'Chào buổi chiều':'Chào buổi tối'}</div><div class="hn">${esc(nm('a'))} và ${esc(nm('b'))}</div>
     <div class="hp"><i style="width:${pct}%"></i></div><div class="hm">${mLabel(ym)}: đã trả ${pct}% kế hoạch</div>
     ${nx?`<div class="hd">${FL.cal}<span>${esc(nx.j.name)} ${dd===0?'hôm nay':'còn '+dd+' ngày'} (ngày ${nx.j.dueDay})</span></div>`:''}</div>
    <div class="hi">${FL.teddy}</div></div>`;
@@ -705,8 +705,87 @@ function pgCustody(){
   <div class="muted">Số 4tr7 mình đang hiểu là tổng tiền của Mẹ, gồm cả phần đang cho mượn. Nếu 4tr7 là số đang nằm trong tài khoản thì bấm Sửa tổng tiền và nhập 6.900.000đ.</div>`;
 }
 /* ---------- router ---------- */
-const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgMore,'Thêm'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],};
-const SUB=['no','muc-tieu','phan-tich','cai-dat','ke-hoach','tra-no'];
+/* ---------- Thẻ đếm ngày yêu nhau (dữ liệu nằm trong S.love, chỉ trên máy và Sheet của bạn) ---------- */
+const ZS={mk:['Ma Kết','♑'],bb:['Bảo Bình','♒'],sn:['Song Ngư','♓'],bd:['Bạch Dương','♈'],kn:['Kim Ngưu','♉'],st:['Song Tử','♊'],cg:['Cự Giải','♋'],su:['Sư Tử','♌'],xn:['Xử Nữ','♍'],tb:['Thiên Bình','♎'],ty:['Thiên Yết','♏'],nm:['Nhân Mã','♐']};
+const ZOD=[[20,'bb','mk'],[19,'sn','bb'],[21,'bd','sn'],[20,'kn','bd'],[21,'st','kn'],[21,'cg','st'],[23,'su','cg'],[23,'xn','su'],[23,'tb','xn'],[23,'ty','tb'],[22,'nm','ty'],[22,'mk','nm']];
+function zodiac(b){const m=/^\d{4}-(\d{2})-(\d{2})/.exec(b||'');if(!m)return null;const z=ZOD[+m[1]-1];if(!z)return null;const k=ZS[+m[2]>=z[0]?z[1]:z[2]];return{n:k[0],s:k[1]}}
+const ageOf=b=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(b||'');if(!m)return null;const n=new Date();let a=n.getFullYear()-(+m[1]);if(n.getMonth()+1<+m[2]||(n.getMonth()+1===+m[2]&&n.getDate()<+m[3]))a--;return a>=0&&a<130?a:null};
+function loveCalc(start){
+  const s=new Date(start+'T00:00:00'),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(isNaN(s)||s>t)return{days:0,y:0,m:0,w:0,d:0,future:!isNaN(s)&&s>t};
+  const days=Math.round((t-s)/864e5);
+  let y=t.getFullYear()-s.getFullYear(),m=t.getMonth()-s.getMonth(),dd=t.getDate()-s.getDate();
+  if(dd<0){m--;dd+=new Date(t.getFullYear(),t.getMonth(),0).getDate()}
+  if(m<0){y--;m+=12}
+  return{days,y,m,w:Math.floor(dd/7),d:dd%7};
+}
+const LV=()=>{const l=D().love;return l&&l.start?l:null};
+const lvTags=(p,g)=>{const a=ageOf(p.birth),z=zodiac(p.birth);return(p.g||a!=null?`<span class="lt ${p.g==='m'?'lm':'lf'}">${p.g==='m'?'♂':p.g==='f'?'♀':''}${a!=null?' '+a:''}</span>`:'')+(z?`<span class="lt lz">${z.s} ${z.n}</span>`:'')};
+const lvAv=(p,cls='')=>`<span class="lav ${cls}">${p&&p.photo?`<img src="${p.photo}" alt="">`:'<i>🐷</i>'}</span>`;
+function loveCard(){
+  const l=LV();
+  if(!l)return`<button class="lcard lempty" data-act="go" data-to="yeu"><span class="lh pulse">❤️</span><span><b>Đếm ngày yêu nhau</b><br><small>Bấm để thêm ngày bắt đầu, ảnh và tên hai bạn</small></span></button>`;
+  const c=loveCalc(l.start),a=l.a||{},b=l.b||{};
+  return`<button class="lcard" data-act="go" data-to="yeu" aria-label="Xem chi tiết ngày yêu nhau">
+   <span class="lp">${lvAv(a)}<span class="ln">${esc(a.name||'Bạn A')}</span><span class="ltg">${lvTags(a)}</span></span>
+   <span class="lm2"><span class="lh pulse">❤️</span><b>${c.days.toLocaleString('vi-VN')}</b><small>ngày</small></span>
+   <span class="lp">${lvAv(b)}<span class="ln">${esc(b.name||'Bạn B')}</span><span class="ltg">${lvTags(b)}</span></span></button>`;
+}
+function pgLove(){
+  const l=LV();
+  if(!l)return`<div class="card stack"><h2>Đếm ngày yêu nhau</h2><div class="muted">Thêm ngày hai bạn bắt đầu yêu, ảnh và tên, app sẽ đếm số ngày, tuần, tháng, năm và nhắc các mốc đẹp.</div><button class="btn pri" data-act="loveedit">Thêm ngay</button></div>`;
+  const c=loveCalc(l.start),a=l.a||{},b=l.b||{},ph=(l.photos||[]).slice(0,4);
+  const slots=[0,1,2,3].map(i=>ph[i]?`<span class="lsl"><img src="${ph[i]}" alt=""></span>`:`<button class="lsl lslp" data-act="lovepick" data-k="p${i}" aria-label="Thêm ảnh">＋</button>`).join('');
+  const nextM=[100,200,300,365,500,600,700,730,800,900,1000,1095,1200,1300,1400,1461,1500,1600,1700,1800,1826,1900,2000,2191,2500,3000,3652,4000,5000].find(x=>x>c.days);
+  const ann=(()=>{const s=new Date(l.start+'T00:00:00'),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());let y=t.getFullYear();let d=new Date(y,s.getMonth(),s.getDate());if(d<t)d=new Date(y+1,s.getMonth(),s.getDate());return{n:d.getFullYear()-s.getFullYear(),left:Math.round((d-t)/864e5)}})();
+  const mil=[100,365,500,1000,1500,2000,2500,3000].map(x=>`<span class="ms ${c.days>=x?'on':''}">${c.days>=x?'✓ ':''}${x} ngày</span>`).join('');
+  return`<div class="lv">
+   <div class="lcol"><div class="lgrid">${slots}</div>
+    <div class="lcirc"><div class="lmsg">${esc(l.m1||'Yêu nhau được')}</div><div class="lbig">${c.days.toLocaleString('vi-VN')}</div><div class="lmsg">${esc(l.m2||'ngày rồi')}</div></div></div>
+   <div class="lpeople"><div class="lpp">${lvAv(a,'big')}<b>${esc(a.name||'Bạn A')}</b><span class="ltg">${lvTags(a)}</span></div><span class="lh pulse">❤️</span><div class="lpp">${lvAv(b,'big')}<b>${esc(b.name||'Bạn B')}</b><span class="ltg">${lvTags(b)}</span></div></div>
+   <div class="lt4"><div><b>${c.y}</b><span>Năm</span></div><div><b>${c.m}</b><span>Tháng</span></div><div><b>${c.w}</b><span>Tuần</span></div><div><b>${c.d}</b><span>Ngày</span></div></div>
+   <div class="lrow"><span class="ldate">${l.start.split('-').reverse().join('-')}</span><span class="lclock" id="lvclock">${lvClock()}</span></div>
+   <div class="card stack"><h2>Mốc sắp tới</h2>
+    ${nextM?`<div class="pr"><span>Ngày thứ ${nextM.toLocaleString('vi-VN')}</span><b>còn ${(nextM-c.days).toLocaleString('vi-VN')} ngày</b></div>`:''}
+    <div class="pr"><span>Kỷ niệm ${ann.n} năm</span><b>${ann.left===0?'là hôm nay ❤️':'còn '+ann.left+' ngày'}</b></div>
+    <div class="mss">${mil}</div></div>
+   <div class="acts"><button class="btn pri" data-act="loveedit">Chỉnh sửa</button></div></div>`;
+}
+const lvClock=()=>{const n=new Date();return pad(n.getHours())+' : '+pad(n.getMinutes())+' : '+pad(n.getSeconds())};
+setInterval(()=>{const e=document.getElementById('lvclock');if(e&&!document.hidden)e.textContent=lvClock()},1000);
+function lvResize(file,max,q){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  let w=im.width,h=im.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(file)})}
+function lvPick(k){
+  const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;
+    try{const isAv=k==='a'||k==='b';const url=await lvResize(file,isAv?220:560,isAv?.85:.78);
+      mut(s=>{s.love=s.love||{start:'',photos:[]};s.love.photos=s.love.photos||[];
+        if(isAv){s.love[k]=s.love[k]||{};s.love[k].photo=url}else{s.love.photos[+k.slice(1)]=url}})
+    }catch(e){form.err='Chưa đọc được ảnh này, bạn thử ảnh khác nhé.';render()}};
+  f.click();
+}
+function openLoveEdit(){
+  const l=D().love||{};
+  form={start:l.start||'',m1:l.m1||'',m2:l.m2||'',na:(l.a||{}).name||'',nb:(l.b||{}).name||'',ba:(l.a||{}).birth||'',bb:(l.b||{}).birth||'',ga:(l.a||{}).g||'',gb:(l.b||{}).g||''};
+  openSheet('Ngày yêu nhau',loveForm);
+}
+function loveForm(){
+  const l=D().love||{},a=l.a||{},b=l.b||{},ph=l.photos||[];
+  const gs=(k)=>`<select data-f="${k}"><option value="" ${!form[k]?'selected':''}>Không ghi</option><option value="f" ${form[k]==='f'?'selected':''}>Nữ ♀</option><option value="m" ${form[k]==='m'?'selected':''}>Nam ♂</option></select>`;
+  return`<div class="stack">
+   ${inp('start','Ngày bắt đầu yêu','date')}
+   <div class="lfr"><div>${lvAv(a)}<button class="btn" data-act="lovepick" data-k="a">Ảnh bạn 1</button></div><div>${lvAv(b)}<button class="btn" data-act="lovepick" data-k="b">Ảnh bạn 2</button></div></div>
+   ${inp('na','Tên bạn 1')}${inp('ba','Ngày sinh bạn 1 (để tính tuổi và cung hoàng đạo)','date')}<label class="f">Giới tính bạn 1${gs('ga')}</label>
+   ${inp('nb','Tên bạn 2')}${inp('bb','Ngày sinh bạn 2','date')}<label class="f">Giới tính bạn 2${gs('gb')}</label>
+   ${inp('m1','Dòng chữ trên số ngày','text','placeholder="Yêu nhau được"')}${inp('m2','Dòng chữ dưới số ngày','text','placeholder="ngày rồi"')}
+   <div class="muted">Ảnh ghép: bấm dấu + ở trang Ngày yêu nhau, hoặc chọn ảnh dưới đây.</div>
+   <div class="lfr">${[0,1,2,3].map(i=>`<div><span class="lav">${ph[i]?`<img src="${ph[i]}" alt="">`:'<i>＋</i>'}</span><button class="btn" data-act="lovepick" data-k="p${i}">Ảnh ${i+1}</button></div>`).join('')}</div>
+   ${errLine()}
+   <div class="acts"><button class="btn pri" data-act="lovesave">Lưu</button></div></div>`;
+}
+const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgMore,'Thêm'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
+const SUB=['yeu','no','muc-tieu','phan-tich','cai-dat','ke-hoach','tra-no'];
 const TABS=[['tong-quan','chart','Tổng quan'],['hu','jar','Hũ'],['thu-chi','memo','Thu chi'],['hoa-don','receipt','Hóa đơn'],['them','sparkle','Thêm']];
 const route=()=>{const r=location.hash.slice(1);return PAGES[r]?r:'tong-quan'};
 let lastRoute='';
@@ -901,6 +980,14 @@ function confirmSheet(msg,yes){
 /* ---------- actions ---------- */
 const A={
   go:el=>{closeSheet();location.hash=el.dataset.to},
+  loveedit:()=>openLoveEdit(),
+  lovepick:el=>lvPick(el.dataset.k),
+  lovesave:()=>{syncForm();const st=(form.start||'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(st)){form.err='Bạn chọn ngày bắt đầu yêu nhé.';render();return}
+    if(new Date(st+'T00:00:00')>new Date()){form.err='Ngày bắt đầu chưa tới, bạn kiểm tra lại nhé.';render();return}
+    mut(s=>{const o=s.love||{photos:[]};s.love={start:st,m1:(form.m1||'').trim(),m2:(form.m2||'').trim(),photos:o.photos||[],
+      a:{photo:(o.a||{}).photo,name:(form.na||'').trim(),birth:form.ba||'',g:form.ga||''},b:{photo:(o.b||{}).photo,name:(form.nb||'').trim(),birth:form.bb||'',g:form.gb||''}}});
+    closeSheet();render()},
   close:()=>closeSheet(),
   mprev:()=>{viewYm=addM(viewYm,-1);render()},
   mnext:()=>{viewYm=addM(viewYm,1);render()},
