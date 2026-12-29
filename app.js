@@ -641,6 +641,7 @@ function pgSettings(){
    <div class="seg"><button data-act="split" data-v="half" aria-pressed="${d.settings.split==='half'}">Chia đôi</button><button data-act="split" data-v="income" aria-pressed="${d.settings.split==='income'}">Theo thu nhập</button></div>
    <div class="muted">Ảnh hưởng tới phần chi chung của mỗi người và số tiền cần chuyển cho nhau.</div></div>
   ${sheetCard()}
+  ${seasonCard()}
   <div class="card stack"><h2>Dữ liệu</h2>
    <button class="btn" data-act="resetcaps">Đặt lại hạn mức theo đề xuất</button>
    <button class="btn" data-act="export">Sao chép dữ liệu (JSON)</button>
@@ -784,6 +785,38 @@ function loveForm(){
    ${errLine()}
    <div class="acts"><button class="btn pri" data-act="lovesave">Lưu</button></div></div>`;
 }
+/* ---------- Giao diện theo mùa (lưu trên từng máy) ---------- */
+const SEASONS={xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông'};
+const seasonPref=()=>{try{return localStorage.getItem('olf-season')||'auto'}catch(e){return'auto'}};
+const seasonAuto=()=>{const m=new Date().getMonth()+1;return m<=3?'xuan':m<=6?'he':m<=9?'thu':'dong'};
+const seasonNow=()=>{const p=seasonPref();return SEASONS[p]?p:seasonAuto()};
+const FXSVG={
+ xuan:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c3 3 5 6 4 10-1.500 3-4 5-4 5s-2.500-2-4-5c-1-4 1-7 4-10z" fill="#ffc2d9"/><path d="M12 5c1 2 1.500 4 .5 6-.5 1-.5 1-.5 1s-1-.5-1.500-1c-.8-2-.5-4 1.500-6z" fill="#ff9bc0"/></svg>',
+ thu:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2c2 3 6 4 8 4-1 3 0 6-3 8 1 1 1 3 1 4-3-1-4-1-6 1-2-2-3-2-6-1 0-1 0-3 1-4-3-2-2-5-3-8 2 0 6-1 8-4z" fill="#f3a64d"/><path d="M12 8v13" stroke="#c9741f" stroke-width="1.200"/></svg>',
+ dong:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g stroke="#9fb2f5" stroke-width="1.800" stroke-linecap="round" fill="none"><path d="M12 3v18M4 7.500l16 9M4 16.500l16-9"/></g><circle cx="12" cy="12" r="2.200" fill="#9fb2f5"/></svg>',
+ he:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1l2.600 7.400L22 12l-7.400 2.600L12 23l-2.600-8.400L2 12l7.400-3.600z" fill="#ffe27a"/></svg>'
+};
+function applySeason(){
+  const s=seasonNow(),p=seasonPref();
+  document.body.dataset.season=s;
+  let fx=document.getElementById('fx');
+  if(p==='off'){if(fx)fx.remove();return}
+  if(!fx){fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx)}
+  fx.className=s==='he'?'up':'';
+  const uri='url(data:image/svg+xml;utf8,'+encodeURIComponent(FXSVG[s]).replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/\'/g,'%27')+')';
+  let h='';const n=s==='he'?12:s==='xuan'?22:18;
+  for(let i=0;i<n;i++){
+    const sz=s==='dong'?10+Math.random()*12:s==='he'?10+Math.random()*12:s==='xuan'?16+Math.random()*14:16+Math.random()*12;
+    const dur=(s==='he'?9:10)+Math.random()*9,dl=-Math.random()*dur;
+    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;background-image:${uri};animation-duration:${dur.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s;--sx:${(Math.random()*60-30).toFixed(0)}px;--rot:${(120+Math.random()*200).toFixed(0)}deg"></i>`;
+  }
+  fx.innerHTML=h;
+}
+const seasonCard=()=>{const p=seasonPref(),cur=seasonNow();
+  const o=[['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
+  return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">Đang là mùa ${SEASONS[cur]}. Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
+  <div class="chips">${o.map(x=>`<button data-act="season" data-v="${x[0]}" aria-pressed="${p===x[0]}">${x[1]}</button>`).join('')}</div></div>`};
+applySeason();
 const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgMore,'Thêm'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
 const SUB=['yeu','no','muc-tieu','phan-tich','cai-dat','ke-hoach','tra-no'];
 const TABS=[['tong-quan','chart','Tổng quan'],['hu','jar','Hũ'],['thu-chi','memo','Thu chi'],['hoa-don','receipt','Hóa đơn'],['them','sparkle','Thêm']];
@@ -988,6 +1021,7 @@ const A={
     mut(s=>{const o=s.love||{photos:[]};s.love={start:st,m1:(form.m1||'').trim(),m2:(form.m2||'').trim(),photos:o.photos||[],
       a:{photo:(o.a||{}).photo,name:(form.na||'').trim(),birth:form.ba||'',g:form.ga||''},b:{photo:(o.b||{}).photo,name:(form.nb||'').trim(),birth:form.bb||'',g:form.gb||''}}});
     closeSheet();render()},
+  season:el=>{try{localStorage.setItem('olf-season',el.dataset.v)}catch(e){}applySeason();render()},
   close:()=>closeSheet(),
   mprev:()=>{viewYm=addM(viewYm,-1);render()},
   mnext:()=>{viewYm=addM(viewYm,1);render()},

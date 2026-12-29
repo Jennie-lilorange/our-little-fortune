@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Little</title>
 <meta name="description" content="Sổ hũ chi tiêu cho hai người. Dữ liệu lưu trên máy của bạn.">
-<meta name="theme-color" content="#e8648f">
+<meta name="theme-color" content="var(--pink)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -187,21 +187,21 @@ html,body{background:#fff!important;background-image:none!important}
 .bar{background:var(--pink);color:#fff;backdrop-filter:none;padding-bottom:14px;border-radius:0 0 22px 22px;position:sticky}
 .bar h1{color:#fff;font-weight:700;font-size:20px}.bar .sub{color:#ffe3ee}.bar .ib{color:#fff;background:#ffffff26;border-radius:50%}
 .bar svg{stroke:#fff}
-.card{border:none;background:#fff;border-radius:22px;box-shadow:0 2px 14px rgba(232,100,143,.14)}
-.card.jar,.jar.card{box-shadow:0 2px 14px rgba(232,100,143,.14)}
+.card{border:none;background:#fff;border-radius:22px;box-shadow:0 2px 14px color-mix(in srgb,var(--pink) 14%,transparent)}
+.card.jar,.jar.card{box-shadow:0 2px 14px color-mix(in srgb,var(--pink) 14%,transparent)}
 .track{border:none;background:#f6e7ef;height:10px}
 .pill{border:none;background:#fdeff5;color:#b34a73}
 .pill.ok{background:#d9f7e8;color:#0d7a5d}.pill.warn{background:#fff0c9;color:#7a5200}.pill.bad{background:#ffdbe2;color:#a82a3d}
 .btn{border:none;background:#fdeff5;color:#c4416f;box-shadow:none}
-.btn.pri{background:var(--pink);color:#fff;border:none;box-shadow:0 4px 10px rgba(232,100,143,.35)}
+.btn.pri{background:var(--pink);color:#fff;border:none;box-shadow:0 4px 10px color-mix(in srgb,var(--pink) 35%,transparent)}
 .btn.danger{border:none}
 .chips button{border:none;background:#fdeff5;color:#a0587a;box-shadow:none}
 .chips button[aria-pressed="true"]{background:var(--pink);color:#fff;border:none}
-.tabbar{border-top:none;box-shadow:0 -4px 18px rgba(232,100,143,.12);border-radius:22px 22px 0 0}
+.tabbar{border-top:none;box-shadow:0 -4px 18px color-mix(in srgb,var(--pink) 12%,transparent);border-radius:22px 22px 0 0}
 .tabbar button{color:#8a82a3;font-size:11.5px}.tabbar button[aria-current="page"]{color:var(--pink);font-weight:700}
 .tabbar .ti svg{width:34px;height:34px;display:block}
 .tabbar button:not([aria-current="page"]) .ti{opacity:.85;filter:saturate(.85)}
-.fab{background:var(--pink);color:#fff;border:none;box-shadow:0 8px 20px rgba(232,100,143,.45);border-radius:50%}
+.fab{background:var(--pink);color:#fff;border:none;box-shadow:0 8px 20px color-mix(in srgb,var(--pink) 45%,transparent);border-radius:50%}
 .fab svg{stroke:#fff}
 .sheet{border:none}
 input[type=text],input[type=number],input[type=date],input[type=month],select{border:1.5px solid #f3d6e3;background:#fff}
@@ -212,12 +212,12 @@ input[type=text],input[type=number],input[type=date],input[type=month],select{bo
 .mtile{position:relative;background:#fdeff5;border-radius:24px;padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:600;text-align:center;min-height:122px;color:var(--ink)}
 .mtile .mi svg{width:54px;height:54px;display:block}
 .mtile .badge{position:absolute;top:8px;right:10px;background:var(--pink);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px}
-.seg{background:#fdeff5}.seg button{color:#a0587a}.seg button[aria-pressed="true"]{background:var(--pink);color:#fff;box-shadow:0 3px 8px rgba(232,100,143,.35)}
+.seg{background:#fdeff5}.seg button{color:#a0587a}.seg button[aria-pressed="true"]{background:var(--pink);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--pink) 35%,transparent)}
 .donut{flex-direction:column!important;align-items:center!important;gap:12px}.donut .stack{width:100%}.donut svg{max-width:220px}
 
-.hero{position:relative;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ffd6e6,#e3ecff);border-radius:26px;padding:18px 16px;overflow:hidden;box-shadow:0 4px 18px rgba(232,100,143,.2)}
+.hero{position:relative;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ffd6e6,#e3ecff);border-radius:26px;padding:18px 16px;overflow:hidden;box-shadow:0 4px 18px color-mix(in srgb,var(--pink) 20%,transparent)}
 .hero .ht{flex:1;min-width:0}.hero .hs{font-size:13px;color:#a0587a}.hero .hn{font:800 22px/1.2 var(--display);color:#3b3550;margin:2px 0 10px}
-.hero .hp{height:10px;border-radius:99px;background:#ffffffb0;overflow:hidden}.hero .hp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8fb8,#e8648f)}
+.hero .hp{height:10px;border-radius:99px;background:#ffffffb0;overflow:hidden}.hero .hp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8fb8,var(--pink))}
 .hero .hm{font-size:12px;color:#6b5a78;margin-top:6px}.hero .hd{display:flex;align-items:center;gap:6px;margin-top:10px;background:#ffffffb8;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:600;color:#3b3550;width:fit-content;max-width:100%}
 .hero .hd svg{width:20px;height:20px;flex:0 0 20px}
 .hero .hi svg{width:92px;height:92px;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.12))}
@@ -276,6 +276,18 @@ img.fl{display:block;object-fit:contain}
 .pulse{animation:lvp 1.6s ease-in-out infinite}@keyframes lvp{50%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 .fab[hidden]{display:none!important}
+
+/* Giao diện theo mùa */
+body[data-season=he]{--pink:#2fa8d8;--pink2:#e8f6fd;--accent:#2fa8d8;--line:#d6ecf7;--soft:#e8f6fd;--ol:#bfe3f3}
+body[data-season=thu]{--pink:#e8873a;--pink2:#fff1e3;--accent:#e8873a;--line:#f6e1cc;--soft:#fff1e3;--ol:#f1cfaa}
+body[data-season=dong]{--pink:#6f86e8;--pink2:#eef1ff;--accent:#6f86e8;--line:#dde3fb;--soft:#eef1ff;--ol:#c5cff5}
+body[data-season=he]{background:#f1faff}body[data-season=thu]{background:#fff8f0}body[data-season=dong]{background:#f5f7ff}body[data-season=xuan]{background:#fff6fa}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+#fx i{position:absolute;top:-30px;display:block;background-repeat:no-repeat;background-size:contain;opacity:.85;will-change:transform;animation:fxfall linear infinite}
+#fx.up i{top:auto;bottom:-30px;animation-name:fxrise}
+@keyframes fxfall{0%{transform:translate3d(0,-6vh,0) rotate(0)}50%{transform:translate3d(var(--sx),55vh,0) rotate(var(--rot))}100%{transform:translate3d(calc(var(--sx)*-.4),112vh,0) rotate(calc(var(--rot)*2))}}
+@keyframes fxrise{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translate3d(var(--sx),-105vh,0) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#fx{display:none}}
 </style>
 </head>
 <body>
