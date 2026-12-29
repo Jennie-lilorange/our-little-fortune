@@ -826,7 +826,7 @@ function applySeason(){
 const titleCard=()=>`<div class="card stack"><h2>Tên ở đầu trang</h2><div class="muted">Chữ hiện ở đầu trang Tổng quan. Để trống thì dùng chữ mặc định.</div>
   <label class="f">Tên<input type="text" id="sfx" value="${esc(((D().settings||{}).title)||DEF_TITLE)}" maxlength="40" autocomplete="off"></label>
   <button class="btn pri" data-act="savetitle">Lưu</button></div>`;
-const sakuraSide=()=>{try{return localStorage.getItem('olf-sakura')==='l'?'l':'r'}catch(e){return'r'}};
+const sakuraSide=()=>{try{return localStorage.getItem('olf-sakura')==='r'?'r':'l'}catch(e){return'l'}};
 const seasonCard=()=>{const p=seasonPref(),cur=seasonNow(),sd=sakuraSide();
   const o=[['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
   return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">Đang là mùa ${SEASONS[cur]}. Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
