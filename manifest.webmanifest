@@ -1,7 +1,7 @@
 {
-  "name": "Our Little Fortune ♡",
-  "short_name": "Little Fortune",
-  "description": "Sổ thu chi cặp đôi dễ thương",
+  "name": "Our Little",
+  "short_name": "Our Little",
+  "description": "Sổ hũ chi tiêu cho hai người",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
