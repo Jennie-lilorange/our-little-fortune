@@ -390,6 +390,30 @@ body[data-season=dong] .mtile{background:#e9eeff}body[data-season=dong] .pill{ba
 body[data-season=dong] .srow .si{background:linear-gradient(160deg,#f3f5ff,#e3e9ff)}
 body[data-season=dong] .lt.lz{background:#7d8fe0}body[data-season=dong] .sech{color:#6f86e8}
 body[data-season=dong] .fab{background:#8497ee;box-shadow:0 8px 20px rgba(110,130,230,.4)}
+.f .pick{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:8px 14px;border:2px solid var(--line);border-radius:18px;background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.f .pick .pn{flex:1}.f .pick .pc{color:var(--pink)}
+.f .pick .ico,.f .pit .ico{flex:none}
+.plist{margin-top:8px;border:2px solid var(--line);border-radius:18px;background:#fff;max-height:300px;overflow:auto}
+.pit{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.pit+.pit{border-top:1px solid var(--line)}.pit span{flex:1}.pit.on{background:var(--soft)}.pit b{color:var(--pink)}
+
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+#chk{position:fixed;top:0;right:3px;width:40px;height:40px;z-index:6;pointer-events:none;opacity:0;transition:opacity .35s}
+#chk.on{opacity:1}#chk img{width:40px;height:40px;display:block;filter:drop-shadow(0 3px 4px rgba(120,80,0,.28))}
+@media (prefers-reduced-motion:reduce){#chk{transition:none}}
+/* Giao diện mặc định: vàng, gà con, dưa hấu, quýt */
+body[data-season=mac]{--pink:#f6c22d;--pink2:#fff7d6;--accent:#eab11b;--line:#fbeab5;--soft:#fff7d6;--ol:#f3d98a;--bubc:#c98a00;background:#fffbea}
+body[data-season=mac] .bar{background:url(icons/melon.webp) no-repeat right 10px top 12%/auto 62%,url(icons/chick.webp) no-repeat left 8px bottom 12px/auto 82%,url(icons/quyt.webp) no-repeat right 38% top 8%/auto 38%,linear-gradient(135deg,#ffdc62 0%,#fff0b0 100%)}
+body[data-season=mac] .bar::before{content:'';position:absolute;left:0;right:0;bottom:0;height:20px;pointer-events:none;z-index:1;background:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%2024%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2014%20C30%202%2060%202%20100%2013%20S170%2022%20200%2010%20V24%20H0Z%22%20fill%3D%22%23fff6cf%22%20fill-opacity%3D%22.92%22%2F%3E%3Cg%20fill%3D%22%23ffd95a%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2217%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2218%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%2215%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") repeat-x;background-size:200px 100%}
+body[data-season=mac] .lcard{background:linear-gradient(115deg,#ffe58a 0%,#fff1c2 52%,#ffd9b0 100%);box-shadow:0 8px 22px rgba(235,180,40,.3),inset 0 0 0 2px #ffffff99;color:#4a3300}
+body[data-season=mac] .hero{background:linear-gradient(135deg,#fff0b8,#fff9e0);box-shadow:0 4px 18px rgba(235,180,40,.22)}
+body[data-season=mac] .hero .hs{color:#9a7410}body[data-season=mac] .hero .hn{color:#4a3300}
+body[data-season=mac] .hero .hp i{background:linear-gradient(90deg,#ffe27a,#f6c22d)}
+body[data-season=mac] .mtile{background:#fff6d2}body[data-season=mac] .pill{background:#fff2c2;color:#8a6200}
+body[data-season=mac] .srow .si{background:linear-gradient(160deg,#fffbe6,#fff1c0)}
+body[data-season=mac] .lt.lz{background:#e9a920}body[data-season=mac] .sech{color:#d9a000}
+body[data-season=mac] .fab{background:#f6c22d;color:#fff;box-shadow:0 8px 20px rgba(235,180,40,.45)}
+.sheet .chips button[aria-pressed="true"]{background:var(--pink);color:#fff;border:none}
 </style>
 </head>
 <body>

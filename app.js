@@ -633,7 +633,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Hóa đơn sắp phải trả</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=35;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=36;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -797,11 +797,12 @@ function loveForm(){
 const DEF_TITLE='Our little fortune - PQunyt⛅️';
 const appTitle=()=>(((D().settings||{}).title)||'').trim()||DEF_TITLE;
 /* ---------- Giao diện theo mùa (lưu trên từng máy) ---------- */
-const SEASONS={xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông'};
-const seasonPref=()=>{try{return localStorage.getItem('olf-season')||'auto'}catch(e){return'auto'}};
+const SEASONS={mac:'Mặc định',xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông'};
+const seasonPref=()=>{try{return localStorage.getItem('olf-season')||'mac'}catch(e){return'mac'}};
 const seasonAuto=()=>{const m=new Date().getMonth()+1;return m<=3?'xuan':m<=6?'he':m<=9?'thu':'dong'};
 const seasonNow=()=>{const p=seasonPref();return SEASONS[p]?p:seasonAuto()};
 const FXSVG={
+ mac:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1l3 7 7 .8-5.300 4.800 1.600 7.400L12 17.200 5.700 21l1.600-7.400L2 8.800 9 8z" fill="#ffd95a" stroke="#fff3a8" stroke-width="1.200" stroke-linejoin="round"/></svg>',
  xuan:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c3 3 5 6 4 10-1.500 3-4 5-4 5s-2.500-2-4-5c-1-4 1-7 4-10z" fill="#ffc2d9"/><path d="M12 5c1 2 1.500 4 .5 6-.5 1-.5 1-.5 1s-1-.5-1.500-1c-.8-2-.5-4 1.500-6z" fill="#ff9bc0"/></svg>',
  thu:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2c2 3 6 4 8 4-1 3 0 6-3 8 1 1 1 3 1 4-3-1-4-1-6 1-2-2-3-2-6-1 0-1 0-3 1-4-3-2-2-5-3-8 2 0 6-1 8-4z" fill="#f3a64d"/><path d="M12 8v13" stroke="#c9741f" stroke-width="1.200"/></svg>',
  dong:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g stroke="#9fb2f5" stroke-width="1.800" stroke-linecap="round" fill="none"><path d="M12 3v18M4 7.500l16 9M4 16.500l16-9"/></g><circle cx="12" cy="12" r="2.200" fill="#9fb2f5"/></svg>',
@@ -810,13 +811,13 @@ const FXSVG={
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
   document.body.dataset.season=s;document.body.dataset.sak=sakuraSide();
-  {const tc={xuan:'#f8a5c5',he:'#78d2f3',thu:'#fbb76f',dong:'#9fb1f6'}[s],m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
+  {const tc={mac:'#ffd95a',xuan:'#f8a5c5',he:'#78d2f3',thu:'#fbb76f',dong:'#9fb1f6'}[s],m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
   let fx=document.getElementById('fx');
   if(p==='off'){if(fx)fx.remove();return}
   if(!fx){fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx)}
   fx.className='';
   const uri='url(data:image/svg+xml;utf8,'+encodeURIComponent(FXSVG[s]).replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/\'/g,'%27')+')';
-  let h='';const n=s==='he'?16:s==='xuan'?22:s==='dong'?28:18;
+  let h='';const n=s==='he'?16:s==='xuan'?22:s==='dong'?28:s==='mac'?14:18;
   for(let i=0;i<n;i++){
     const sz=s==='dong'?10+Math.random()*12:s==='he'?10+Math.random()*10:s==='xuan'?16+Math.random()*14:16+Math.random()*12;
     const dur=(s==='he'?9:10)+Math.random()*9,dl=-Math.random()*dur;
@@ -829,8 +830,8 @@ const titleCard=()=>`<div class="card stack"><h2>Tên ở đầu trang</h2><div 
   <button class="btn pri" data-act="savetitle">Lưu</button></div>`;
 const sakuraSide=()=>{try{return localStorage.getItem('olf-sakura')==='r'?'r':'l'}catch(e){return'l'}};
 const seasonCard=()=>{const p=seasonPref(),cur=seasonNow(),sd=sakuraSide();
-  const o=[['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
-  return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">Đang là mùa ${SEASONS[cur]}. Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
+  const o=[['mac','Mặc định'],['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
+  return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">${cur==='mac'?'Đang dùng giao diện mặc định (vàng, gà con, dưa hấu, quả quýt).':'Đang là mùa '+SEASONS[cur]+'.'} Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
   <div class="chips">${o.map(x=>`<button data-act="season" data-v="${x[0]}" aria-pressed="${p===x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="muted">Cành hoa anh đào nằm ở:</div><div class="chips"><button data-act="sakside" data-v="r" aria-pressed="${sd==='r'}">Góc phải</button><button data-act="sakside" data-v="l" aria-pressed="${sd==='l'}">Góc trái</button></div></div>`};
 applySeason();
@@ -885,7 +886,7 @@ function txBody(){
   return`<div class="seg"><button data-act="pick" data-k="type" data-v="out" aria-pressed="${out}">Chi tiêu</button><button data-act="pick" data-k="type" data-v="in" aria-pressed="${!out}">Thu nhập</button></div>
   ${moneyInp('amount','Số tiền')}
   <div class="stack"><span class="muted">${out?'Cho ai':'Của ai'}</span>${chips('who',whoOpts(out),form.who)}</div>
-  ${out?`<label class="f">Hũ<select data-f="jar">${D().jars.map(j=>`<option value="${j.id}" ${j.id===form.jar?'selected':''}>${esc(j.name)}</option>`).join('')}</select></label>
+  ${out?`<div class="f">Hũ${(()=>{const js=D().jars,cur=js.find(j=>j.id===form.jar)||js[0];return`<button type="button" class="pick" data-act="jaropen">${jico(cur)}<span class="pn">${esc(cur.name)}</span><span class="pc">${form._jo?'▴':'▾'}</span></button>${form._jo?`<div class="plist">${js.map(j=>`<button type="button" class="pit ${j.id===cur.id?'on':''}" data-act="jarsel" data-id="${j.id}">${jico(j)}<span>${esc(j.name)}</span>${j.id===cur.id?'<b>✓</b>':''}</button>`).join('')}</div>`:''}`})()}</div>
   <div class="stack"><span class="muted">Ai trả tiền</span>${chips('paidBy',whoOpts(false),form.paidBy)}</div>
   <label class="f">Gắn vào hóa đơn trả sau (nếu có)<select data-f="billId"><option value="">Không gắn</option>${D().bills.map(b=>`<option value="${b.id}" ${b.id===form.billId?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`:''}
   ${inp('date','Ngày','date')}${inp('note','Ghi chú','text','maxlength="60"')}
@@ -1040,6 +1041,8 @@ const A={
     mut(s=>{const o=s.love||{photos:[]};s.love={start:st,m1:(form.m1||'').trim(),m2:(form.m2||'').trim(),photos:o.photos||[],
       a:{photo:(o.a||{}).photo,name:(form.na||'').trim(),birth:form.ba||'',g:form.ga||''},b:{photo:(o.b||{}).photo,name:(form.nb||'').trim(),birth:form.bb||'',g:form.gb||''}}});
     closeSheet();render()},
+  jaropen:()=>{form._jo=!form._jo;drawSheet(true)},
+  jarsel:el=>{form.jar=el.dataset.id;form._jo=false;drawSheet(true)},
   sakside:el=>{try{localStorage.setItem('olf-sakura',el.dataset.v)}catch(e){}applySeason();render()},
   season:el=>{try{localStorage.setItem('olf-season',el.dataset.v)}catch(e){}applySeason();render()},
   savetitle:()=>{const v=($('#sfx').value||'').trim().slice(0,40);mut(s=>{s.settings=s.settings||{};s.settings.title=v===DEF_TITLE?'':v})},
@@ -1263,3 +1266,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 window.addEventListener('hashchange',()=>{closeSheet();render()});
 render();
 
+
+/* ---------- thanh cuộn hình gà con ---------- */
+(function(){
+  const el=document.createElement('div');el.id='chk';el.setAttribute('aria-hidden','true');el.innerHTML=FL.chick;document.body.appendChild(el);
+  let t=0;
+  const upd=()=>{
+    const d=document.scrollingElement||document.documentElement,max=d.scrollHeight-innerHeight;
+    if(max<40){el.classList.remove('on');return}
+    const r=Math.min(1,Math.max(0,d.scrollTop/max)),top=84,range=innerHeight-top-150;
+    el.style.transform='translateY('+(top+r*range).toFixed(1)+'px)';
+    el.classList.add('on');clearTimeout(t);t=setTimeout(()=>el.classList.remove('on'),1100);
+  };
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+})();
