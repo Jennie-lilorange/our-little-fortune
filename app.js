@@ -381,7 +381,7 @@ function payCard(ym){
 function topCard(ym){
   const M=monthSum(ym);
   return`<div class="card"><div class="muted">Tổng tiền hiện có</div><div class="bigv ${M.cash<0?'badc':''}">${fm(M.cash)}</div>
-   <div class="three" style="grid-template-columns:1fr 1fr"><div>Phải chi trả ${mLabel(ym).toLowerCase()}<b>${fm(M.pred)}</b></div><div>Còn dư (dự đoán)<b class="${M.left>=0?'good':'badc'}">${fm(M.left)}</b></div></div>
+   <div class="three" style="grid-template-columns:1fr 1fr"><div>Phải chi trả ${mLabel(ym).toLowerCase()}<b>${fm(M.pred)}</b></div><div>Túi còn bao nhiêu (dự đoán)<b class="${M.left>=0?'good':'badc'}">${fm(M.left)}</b></div></div>
    <button class="link" data-act="needlist" style="margin-top:8px">Xem từng khoản cộng lại</button></div>`;
 }
 function detailCard(ym){
@@ -444,7 +444,7 @@ function pgHome(){
   <div class="qa"><button data-act="addtx" data-type="out"><span class="ico cute">${FL.wings}</span>Ghi chi</button>
    <button data-act="addtx" data-type="in"><span class="ico cute">${FL.cash}</span>Ghi thu</button>
    <button data-act="go" data-to="ke-hoach"><span class="ico cute">${FL.cal}</span>Kế hoạch</button>
-   <button data-act="go" data-to="hoa-don"><span class="ico cute">${FL.receipt}</span>Hóa đơn</button></div>
+   <button data-act="go" data-to="hoa-don"><span class="ico cute">${FL.receipt}</span>Giấy báo</button></div>
   ${homeAnalysis(ym)}
   ${detailCard(ym)}
   <div class="card"><div class="sec"><h2>Thu dự kiến ${mLabel(ym).toLowerCase()}</h2><span class="muted">${fm(sum(plan,x=>x.amount))} dự kiến</span></div>
@@ -631,10 +631,10 @@ function pgStatsMonth(){
   <div class="card"><h2>${esc(nm('a'))} và ${esc(nm('b'))}</h2>${['a','b'].map(p=>{const x=person(ym,p);return`<div style="margin-top:10px"><div class="pc"><span class="dotw" style="background:${PC[p]}"></span>${esc(nm(p))}</div>
    <div class="hbar"><span>Thu</span><div class="t"><i style="width:${x.inc/mx*100}%;background:var(--ok)"></i></div><b style="font-size:12px">${fm(x.inc)}</b></div>
    <div class="hbar"><span>Chi</span><div class="t"><i style="width:${x.out/mx*100}%;background:${PC[p]}"></i></div><b style="font-size:12px">${fm(x.out)}</b></div></div>`}).join('')}</div>
-  <div class="card"><h2>Hóa đơn sắp phải trả</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
+  <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=43;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=44;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -679,7 +679,7 @@ function pgPlan(){
    ${over.map(o=>`<div class="hint bad" style="margin-top:8px">Hũ ${esc(o.j.name)} đang chừa trả hóa đơn đã có, vượt mức ${fm(o.j.limit)} bạn chốt là ${fm(o.x)}.</div>`).join('')}
    ${def?'':`<div class="acts" style="margin-top:10px"><button class="btn sm" data-act="applyfwd">Áp dụng cho các tháng sau</button></div>`}</div>
   <div class="card"><h2>Hạn mức từng hũ</h2>${d.jars.map(j=>{const c=capOf(j,ym),df=!def&&c!==j.cap;return`<button class="it" data-act="capedit" data-id="${j.id}">${jico(j)}<div class="mid"><b>${esc(j.name)}</b><span>${esc(nm(j.owner))}${df?' · khác mặc định: '+diffTxt(j,ym):''}${j.id==='tk'&&!def&&shopeeOver(ym)>0?' · chừa '+fm(shopeeOver(ym))+' cho Shopee lố':''}</span></div><div class="amt">${fm(c)}</div></button>`}).join('')}</div>
-  <div class="card"><div class="sec"><h2>Thu nhập dự kiến mỗi tháng</h2><button class="link" data-act="newinc">+ Thêm</button></div>
+  <div class="card"><div class="sec"><h2>Tiền cập bến dự kiến mỗi tháng</h2><button class="link" data-act="newinc">+ Thêm</button></div>
    ${(d.settings.incomePlan||[]).map(x=>`<button class="it" data-act="inc" data-id="${x.id}"><span class="ico" style="background:${PB[x.who]};color:${PC[x.who]}">${I('up')}</span><div class="mid"><b>${esc(x.name)}</b><span>${esc(nm(x.who))}</span></div><div class="amt good">+${fm(x.amount)}</div></button>`).join('')}
    <div class="pr" style="margin-top:8px"><span>Tổng dự kiến</span><b>${fm(exp)}</b></div>
    <div class="muted" style="margin-top:6px">Chỉ để tham khảo. Số thật nhập khi nhận tiền.</div></div>
@@ -842,6 +842,14 @@ const seasonCard=()=>{const p=seasonPref(),cur=seasonNow(),sd=sakuraSide();
 applySeason();
 
 /* ---------- Khoản lặp hàng tháng ---------- */
+const NAME_MAP={'Mẹ Quýt cho tiền nhà':'Mẹ tiếp tế 🍊','Ba Quýt cho':'Ba tài trợ','Mẹ Pyn cho tiền nhà':'Mẹ bơm ngân sách','Ba Pyn cho':'Ba viện trợ','Lương Pyn':'Công sức của Pyn','Quýt đi dạy':'Tiền bán chất xám','Tiền thưởng':'Lộc bất ngờ','Tiền tiết kiệm':'Của để dành','Tiền làm thêm':'Tiền cày cuốc'};
+function applyNames(){
+  if(!S||S.mig4)return;
+  const f=n=>NAME_MAP[String(n||'').trim()]||n;
+  ((S.settings||{}).incomePlan||[]).forEach(p=>{p.name=f(p.name)});
+  (S.txs||[]).forEach(t=>{if(t.type==='in')t.note=f(t.note)});
+  S.mig4=1;save();
+}
 function applyMig(){
   if(!S||S.mig3)return;
   const keep=[['suk','Sức khỏe và thuốc men','heart','both','spend',0],['khc','Quỹ khẩn cấp','piggy','both','fixed',1],['cf','Cafe và trà sữa','bowl','both','spend',0],['dep','Làm đẹp và chăm sóc','star','both','spend',0],['dl','Du lịch và hẹn hò','plane','both','fixed',1],['hoc','Học tập và tiếng Anh','card','a','spend',0],['hh','Hiếu hỷ và gia đình','gift','both','spend',0]];
@@ -1002,13 +1010,13 @@ function showSplash(force){
   const go=()=>{d.classList.add('out');setTimeout(()=>d.remove(),450);try{localStorage.setItem('olf-splash',TODAY)}catch(e){}};
   d.addEventListener('click',go);setTimeout(go,7000);
 }
-const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'ghi-chu':[pgCustody,'Ghi chú riêng'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
+const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Kho báu hạn mức'],'thu-chi':[pgTx,'Dòng tiền nhà mình'],'hoa-don':[pgBills,'Giấy báo mất tiền'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'ghi-chu':[pgCustody,'Ghi chú riêng'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
 const SUB=['cd-lap','bao-cao','ghi-chu','cd-chung','cd-giao-dien','cd-dong-bo','cd-du-lieu','yeu','no','muc-tieu','phan-tich','ke-hoach','tra-no'];
-const TABS=[['tong-quan','chart','Tổng quan'],['hu','jar','Hũ'],['thu-chi','memo','Thu chi'],['hoa-don','receipt','Hóa đơn'],['them','gear','Cài đặt']];
+const TABS=[['tong-quan','chart','Bức tranh'],['hu','jar','Kho báu'],['thu-chi','memo','Dòng tiền'],['hoa-don','receipt','Giấy báo'],['them','gear','Cài đặt']];
 const route=()=>{const r=location.hash.slice(1);return PAGES[r]?r:'tong-quan'};
 let lastRoute='';
 function render(){
-  try{applyMig();applyRecur()}catch(e){}
+  try{applyMig();applyNames();applyRecur()}catch(e){}
   const r=route(),pg=PAGES[r];
   const sub=SUB.includes(r);
   const home=r==='tong-quan',ttl=home?esc(appTitle()):pg[1];
@@ -1052,7 +1060,7 @@ function txHint(){
 }
 function txBody(){
   const out=form.type==='out';
-  return`<div class="seg"><button data-act="pick" data-k="type" data-v="out" aria-pressed="${out}">Chi tiêu</button><button data-act="pick" data-k="type" data-v="in" aria-pressed="${!out}">Thu nhập</button></div>
+  return`<div class="seg"><button data-act="pick" data-k="type" data-v="out" aria-pressed="${out}">Tiền ra đi</button><button data-act="pick" data-k="type" data-v="in" aria-pressed="${!out}">Tiền cập bến</button></div>
   ${moneyInp('amount','Số tiền')}
   <div class="stack"><span class="muted">${out?'Cho ai':'Của ai'}</span>${chips('who',whoOpts(out),form.who)}</div>
   ${out?`<div class="f">Hũ${(()=>{const js=D().jars,cur=js.find(j=>j.id===form.jar)||js[0];return`<button type="button" class="pick" data-act="jaropen">${jico(cur)}<span class="pn">${esc(cur.name)}</span><span class="pc">${form._jo?'▴':'▾'}</span></button>${form._jo?`<div class="plist">${js.map(j=>`<button type="button" class="pit ${j.id===cur.id?'on':''}" data-act="jarsel" data-id="${j.id}">${jico(j)}<span>${esc(j.name)}</span>${j.id===cur.id?'<b>✓</b>':''}</button>`).join('')}</div>`:''}`})()}</div>
