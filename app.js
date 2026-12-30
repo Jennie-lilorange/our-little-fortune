@@ -634,7 +634,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Hóa đơn sắp phải trả</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=40;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=41;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -650,7 +650,7 @@ function pgSetGeneral(){const d=D();return`<div class="card stack"><h2>Hai ngư�
    <div class="seg"><button data-act="split" data-v="half" aria-pressed="${d.settings.split==='half'}">Chia đôi</button><button data-act="split" data-v="income" aria-pressed="${d.settings.split==='income'}">Theo thu nhập</button></div>
    <div class="muted">Ảnh hưởng tới phần chi chung của mỗi người và số tiền cần chuyển cho nhau.</div></div>
   ${titleCard()}`}
-function pgSetLook(){return seasonCard()}
+function pgSetLook(){return seasonCard()+`<div class="card stack"><h2>Màn mở đầu</h2><div class="muted">Mỗi ngày mở app lần đầu sẽ có màn chào và một từ tiếng Anh.</div><button class="btn" data-act="splashnow">Xem lại màn mở đầu</button></div>`}
 function pgSetSync(){return sheetCard()}
 function pgSetData(){return`${pinCard()}${bkCard()}<div class="card stack"><h2>Dữ liệu</h2>
    <button class="btn" data-act="resetcaps">Đặt lại hạn mức theo đề xuất</button>
@@ -842,10 +842,11 @@ applySeason();
 
 /* ---------- Khoản lặp hàng tháng ---------- */
 function applyMig(){
-  if(!S||S.mig1)return;
-  const add=[['suk','Sức khỏe và thuốc men','heart','both','spend',0],['khc','Quỹ khẩn cấp','piggy','both','fixed',1],['cf','Cafe và trà sữa','bowl','both','spend',0],['dep','Làm đẹp và chăm sóc','star','both','spend',0],['dl','Du lịch và hẹn hò','plane','both','fixed',1],['hoc','Học tập và tiếng Anh','card','a','spend',0],['cn3','Công cụ và nghề 3D','bolt','b','spend',0],['sdg','Góp cho thế giới (SDGs)','jar','both','fixed',1],['hh','Hiếu hỷ và gia đình','gift','both','spend',0]];
-  add.forEach(a=>{if(!S.jars.some(j=>j.id===a[0]))S.jars.push({id:a[0],name:a[1],ico:a[2],owner:a[3],cap:0,kind:a[4],saving:!!a[5]})});
-  S.mig1=1;save();
+  if(!S||S.mig3)return;
+  const keep=[['suk','Sức khỏe và thuốc men','heart','both','spend',0],['khc','Quỹ khẩn cấp','piggy','both','fixed',1],['cf','Cafe và trà sữa','bowl','both','spend',0],['dep','Làm đẹp và chăm sóc','star','both','spend',0],['dl','Du lịch và hẹn hò','plane','both','fixed',1],['hoc','Học tập và tiếng Anh','card','a','spend',0],['hh','Hiếu hỷ và gia đình','gift','both','spend',0]];
+  keep.forEach(a=>{if(!S.jars.some(j=>j.id===a[0]))S.jars.push({id:a[0],name:a[1],ico:a[2],owner:a[3],cap:0,kind:a[4],saving:!!a[5]})});
+  S.jars=S.jars.filter(j=>!(['cn3','sdg'].includes(j.id)&&j.cap===0&&!S.txs.some(t=>t.jar===j.id)));
+  S.mig3=1;save();
 }
 function applyRecur(){
   if(!S||!S.recur||!S.recur.length)return;
@@ -943,6 +944,7 @@ function pgReport(){
    <div class="rp3"><div><span>Thu</span><b>${fm(m.inc)}</b></div><div><span>Chi</span><b>${fm(m.paid)}</b></div><div><span>${left>=0?'Còn lại':'Âm'}</span><b class="${left>=0?'good':'badc'}">${fm(Math.abs(left))}</b></div></div>
    <div class="pr"><span>Hạn mức cả tháng</span><b>${fm(m.need)}</b></div>
    <div class="pr"><span>Tiết kiệm</span><b>${fm(m.saved)} / ${fm(m.save)}</b></div></div>
+  ${(()=>{const o=allTx(ym).filter(t=>t.type==='out'),tot=sum(o,t=>t.amount),g=sum(o.filter(t=>t.green),t=>t.amount);return`<div class="card stack"><h2>Chi xanh 🌱</h2><div class="pr"><span>Tháng này chi xanh</span><b>${tot?Math.round(g/tot*100):0}% (${fm(g)})</b></div><div class="muted">Gắn nhãn khi ghi khoản. Gợi ý SDG 12 (tiêu dùng có trách nhiệm) và SDG 13 (hành động vì khí hậu).</div></div>`})()}
   <div class="card stack"><h2>Hũ chi nhiều nhất</h2>${top.map(x=>`<div class="it" style="cursor:default">${jico(x.j)}<div class="mid"><b>${esc(x.j.name)}</b><div class="muted">${x.s.cap?Math.round(x.s.spent/x.s.cap*100):0}% hạn mức</div></div><b>${fm(x.s.spent)}</b></div>`).join('')||'<div class="muted ctr">Chưa có khoản chi.</div>'}</div>
   <div class="card stack"><h2>Hũ chi lố</h2>${over.map(x=>`<div class="pr"><span>${esc(x.j.name)}</span><b class="badc">lố ${fm(x.s.spent-x.s.cap)}</b></div>`).join('')||'<div class="muted ctr">Không hũ nào lố 🎉</div>'}</div>
   <div class="card rpsay"><span class="rpi">${FL.chick}</span><div>${esc(say)}</div></div>`;
@@ -983,6 +985,22 @@ function lockScreen(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pinHiddenAt=Date.now();else if(pinOn()&&pinHiddenAt&&Date.now()-pinHiddenAt>30000)lockScreen()});
 const pinCard=()=>`<div class="card stack"><h2>Khóa app</h2><div class="muted">Đặt mã 4 số. Mở lại app sau 30 giây sẽ hỏi mã. Mã chỉ lưu trên máy này. Nếu quên mã, xóa icon app và thêm lại, dữ liệu vẫn còn trong Google Sheet.</div>
   ${pinOn()?`<div class="pr"><span>Đang bật</span><button class="btn" data-act="pinoff">Tắt khóa</button></div>`:`<label class="f">Mã mới (4 số)<input type="password" inputmode="numeric" maxlength="4" id="pinnew" placeholder="••••"></label><button class="btn pri" data-act="pinset">Bật khóa</button>`}</div>`;
+
+/* ---------- Màn mở đầu và từ vựng mỗi ngày ---------- */
+const WORDS=[['budget','ngân sách','We set a monthly budget together.'],['saving','tiền tiết kiệm','Her savings grow every month.'],['income','thu nhập','Our income covers the bills.'],['expense','khoản chi','Rent is our biggest expense.'],['interest','lãi suất','The loan has a low interest rate.'],['debt','khoản nợ','We pay off our debt step by step.'],['invest','đầu tư','Invest in skills, they never expire.'],['profit','lợi nhuận','The small shop made a profit.'],['revenue','doanh thu','Revenue rose by ten percent.'],['asset','tài sản','A laptop is a useful asset.'],['sustainable','bền vững','Choose sustainable products.'],['renewable','tái tạo được','Solar is renewable energy.'],['carbon footprint','dấu chân carbon','Cycling cuts your carbon footprint.'],['recycle','tái chế','Please recycle the bottles.'],['fair trade','thương mại công bằng','We buy fair trade coffee.'],['stakeholder','bên liên quan','Every stakeholder has a voice.'],['supply chain','chuỗi cung ứng','The supply chain must be ethical.'],['circular economy','kinh tế tuần hoàn','Reuse is the heart of a circular economy.'],['poverty','nghèo đói','SDG 1 aims to end poverty.'],['equality','bình đẳng','Gender equality benefits everyone.'],['clean water','nước sạch','Clean water is a human right.'],['climate action','hành động vì khí hậu','Small habits are climate action.'],['responsible consumption','tiêu dùng có trách nhiệm','Responsible consumption starts at home.'],['negotiate','đàm phán','She negotiated a better price.'],['market','thị trường','The market changes fast.'],['export','xuất khẩu','Vietnam exports coffee and rice.'],['import','nhập khẩu','We import some electronics.'],['exchange rate','tỷ giá','Check the exchange rate first.'],['inflation','lạm phát','Inflation makes prices rise.'],['emergency fund','quỹ khẩn cấp','An emergency fund gives peace of mind.'],['goal','mục tiêu','Our goal is a trip next summer.'],['deadline','hạn chót','The deadline is on the 10th.'],['receipt','hóa đơn, biên lai','Keep the receipt for returns.'],['afford','đủ khả năng chi trả','We can afford a small gift.'],['worth it','đáng đồng tiền','Is it worth it?'],['cashless','không dùng tiền mặt','Cashless payment is quick.'],['subscription','gói đăng ký','Cancel the subscription you never use.'],['discount','giảm giá','There is a ten percent discount.'],['wholesale','bán sỉ','They buy at wholesale prices.'],['entrepreneur','doanh nhân khởi nghiệp','She dreams of being an entrepreneur.'],['impact','tác động','Measure your social impact.'],['community','cộng đồng','We support the local community.'],['donate','quyên góp','They donate every month.'],['volunteer','tình nguyện','Volunteer for a good cause.'],['partnership','quan hệ đối tác','Global partnerships power the SDGs.'],['goal setting','đặt mục tiêu','Goal setting keeps us on track.'],['together','cùng nhau','We grow together.']];
+function dayNo(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)}
+function showSplash(force){
+  try{if(!force&&localStorage.getItem('olf-splash')===TODAY)return}catch(e){}
+  if(document.getElementById('splash')||document.getElementById('lockscr'))return;
+  const w=WORDS[dayNo()%WORDS.length],hr=new Date().getHours(),g=hr<11?'Chào buổi sáng':hr<18?'Chào buổi chiều':'Chào buổi tối';
+  const d=document.createElement('div');d.id='splash';
+  d.innerHTML=`<div class="spbox"><div class="spchars"><span class="sp1">${FL.chick}</span><span class="sp2">${FL.quyt}</span><span class="sp3">${FL.melon}</span></div>
+  <div class="spttl">${esc(appTitle())}</div><div class="spgr">${g}, ${esc(nm('a'))} và ${esc(nm('b'))} 🌸</div>
+  <div class="spword"><div class="spw">Từ của hôm nay</div><b>${esc(w[0])}</b><div>${esc(w[1])}</div><i>${esc(w[2])}</i></div><div class="sptap">Chạm để vào</div></div>`;
+  document.body.appendChild(d);
+  const go=()=>{d.classList.add('out');setTimeout(()=>d.remove(),450);try{localStorage.setItem('olf-splash',TODAY)}catch(e){}};
+  d.addEventListener('click',go);setTimeout(go,7000);
+}
 const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
 const SUB=['cd-lap','bao-cao','cd-chung','cd-giao-dien','cd-dong-bo','cd-du-lieu','yeu','no','muc-tieu','phan-tich','ke-hoach','tra-no'];
 const TABS=[['tong-quan','chart','Tổng quan'],['hu','jar','Hũ'],['thu-chi','memo','Thu chi'],['hoa-don','receipt','Hóa đơn'],['them','gear','Cài đặt']];
@@ -1038,6 +1056,7 @@ function txBody(){
   <div class="stack"><span class="muted">${out?'Cho ai':'Của ai'}</span>${chips('who',whoOpts(out),form.who)}</div>
   ${out?`<div class="f">Hũ${(()=>{const js=D().jars,cur=js.find(j=>j.id===form.jar)||js[0];return`<button type="button" class="pick" data-act="jaropen">${jico(cur)}<span class="pn">${esc(cur.name)}</span><span class="pc">${form._jo?'▴':'▾'}</span></button>${form._jo?`<div class="plist">${js.map(j=>`<button type="button" class="pit ${j.id===cur.id?'on':''}" data-act="jarsel" data-id="${j.id}">${jico(j)}<span>${esc(j.name)}</span>${j.id===cur.id?'<b>✓</b>':''}</button>`).join('')}</div>`:''}`})()}</div>
   <div class="stack"><span class="muted">Ai trả tiền</span>${chips('paidBy',whoOpts(false),form.paidBy)}</div>
+  ${out?`<div class="stack"><span class="muted">Chi xanh 🌱 (xe buýt, đồ cũ, ăn chay, tái chế, hàng bền vững)</span>${chips('green',[{v:'0',l:'Không'},{v:'1',l:'Có, chi xanh 🌱'}],form.green?'1':'0')}</div>`:''}
   <label class="f">Gắn vào hóa đơn trả sau (nếu có)<select data-f="billId"><option value="">Không gắn</option>${D().bills.map(b=>`<option value="${b.id}" ${b.id===form.billId?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`:''}
   ${inp('date','Ngày','date')}${inp('note','Ghi chú','text','maxlength="60"')}
   <div id="hint">${txHint()}</div>${errLine()}
@@ -1210,6 +1229,7 @@ const A={
     try{const o=JSON.parse(b.json),keep=(S&&S.love)||null;if(keep&&!o.love)o.love=keep;else if(keep&&o.love){o.love.photos=keep.photos;o.love.album=keep.album;if(o.love.a&&keep.a)o.love.a.photo=keep.a.photo;if(o.love.b&&keep.b)o.love.b.photo=keep.b.photo}
       S=ensure(o);save();toast('Đã khôi phục 🌸');render()}catch(e){toast('Chưa khôi phục được')}},
   fwnow:()=>fireworks(),
+  splashnow:()=>showSplash(true),
   albdel:el=>{const i=+el.dataset.i;mut(s=>{if(s.love&&s.love.album)s.love.album.splice(i,1)})},
   qkgo:()=>{const el=document.getElementById('qkin');const p=qkParse(el&&el.value);if(!p){toast('Gõ một câu, ví dụ: ăn trưa 50k');return}
     openTx({type:'out',jar:p.jar.id});form.amount=p.amt?String(p.amt):'';form.note=p.note;drawSheet(true)},
@@ -1268,7 +1288,7 @@ const A={
     if(!form.date){form.err='Chọn ngày';return drawSheet(true)}
     const out=form.type==='out';
     mut(s=>{
-      const rec={id:form.id||uid(),type:form.type,date:form.date,amount:amt,who:form.who,jar:out?form.jar:'',paidBy:out?(form.paidBy||(form.who==='both'?'a':form.who)):'',note:(form.note||'').trim(),billId:out?(form.billId||''):'',planId:form.planId||''};
+      const rec={id:form.id||uid(),type:form.type,date:form.date,amount:amt,who:form.who,jar:out?form.jar:'',paidBy:out?(form.paidBy||(form.who==='both'?'a':form.who)):'',note:(form.note||'').trim(),billId:out?(form.billId||''):'',planId:form.planId||'',green:out&&String(form.green)==='1'?1:0};
       const i=s.txs.findIndex(t=>t.id===rec.id);if(i>=0)s.txs[i]=rec;else s.txs.push(rec);
       const old=s.debts.find(d=>d.ref==='tx:'+rec.id);s.debts=s.debts.filter(d=>d!==old);
       if(out&&rec.who!=='both'&&rec.paidBy&&rec.paidBy!==rec.who)s.debts.push({id:old?old.id:uid(),from:rec.who,to:rec.paidBy,amount:amt,paid:old?Math.min(old.paid,amt):0,hist:old?old.hist:[],note:rec.note||'Chi hộ',date:rec.date,ref:'tx:'+rec.id});
@@ -1439,6 +1459,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.ke
 window.addEventListener('hashchange',()=>{closeSheet();render()});
 render();
 lockScreen();
+showSplash(false);
 
 
 /* ---------- thanh cuộn hình gà con ---------- */
