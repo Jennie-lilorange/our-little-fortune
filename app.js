@@ -634,13 +634,13 @@ function pgStatsMonth(){
   <div class="card"><h2>Hóa đơn sắp phải trả</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=42;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=43;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
   const sh=x=>`<div class="sech"><span>${x}</span></div>`;
   return`${sh('Cài đặt')}<div class="mgrid">${t('cd-chung','gear2','Cài đặt chung')}${t('cd-giao-dien','palette','Giao diện')}${t('cd-dong-bo','cloud','Đồng bộ Google Sheet')}${t('cd-lap','receipt','Khoản lặp hàng tháng')}${t('cd-du-lieu','box','Dữ liệu')}</div>
-  ${sh('Tiện ích')}<div class="mgrid">${t('yeu','heart','Ngày yêu nhau')}${t('no','shake','Nợ nhau',open||'')}${t('ke-hoach','cal','Kế hoạch 2027')}${t('tra-no','wings','Trả nợ vay')}${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','chart','Phân tích')}${t('bao-cao','memo','Báo cáo tháng')}</div>
+  ${sh('Tiện ích')}<div class="mgrid">${t('yeu','heart','Ngày yêu nhau')}${t('no','shake','Nợ nhau',open||'')}${t('ke-hoach','cal','Kế hoạch 2027')}${t('tra-no','wings','Trả nợ vay')}${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','chart','Phân tích')}${t('bao-cao','memo','Báo cáo tháng')}${t('ghi-chu','box','Ghi chú riêng')}</div>
   <div class="muted ctr" style="margin-top:10px;font-size:12px">Cập nhật ${UPDATE_NO}</div>`;
 }
 function pgSetGeneral(){const d=D();return`<div class="card stack"><h2>Hai người</h2>
@@ -712,7 +712,7 @@ function pgCustody(){
    <div class="hint" style="margin-top:10px">Ẩn chỉ là che trên màn hình. Ai mở được trang này đều bấm Hiện được, nên đừng coi đây là khóa.</div></div>
   <div class="card"><div class="sec"><h2>Cho mượn</h2><button class="link" data-act="newcl">+ Thêm</button></div>
    ${c.loans.map(l=>`<button class="it" data-act="cl" data-id="${l.id}"><span class="ico" style="background:${l.paid?'var(--okbg)':'var(--accbg)'};color:${l.paid?'var(--ok)':'var(--accent)'}">${I(l.paid?'check':'users')}</span><div class="mid"><b>${esc(l.name)}</b><span>${l.paid?'Đã trả '+dLabel(l.paidOn||TODAY):'Chưa trả'}${l.note&&!(l.secret&&h)?' · '+esc(l.note):''}</span></div><div class="amt">${l.secret&&h?MASK:fm(l.amount)}</div></button>`).join('')||'<div class="empty">Chưa cho ai mượn</div>'}</div>
-  <div class="muted">Số 4tr7 mình đang hiểu là tổng tiền của Mẹ, gồm cả phần đang cho mượn. Nếu 4tr7 là số đang nằm trong tài khoản thì bấm Sửa tổng tiền và nhập 6.900.000đ.</div>`;
+  <div class="muted">Tổng tiền của Mẹ gồm cả phần đang cho mượn. Nếu số bạn nhập là số đang nằm trong tài khoản thì bấm Sửa tổng tiền và nhập lại cho đúng.</div>`;
 }
 /* ---------- router ---------- */
 /* ---------- Thẻ đếm ngày yêu nhau (dữ liệu nằm trong S.love, chỉ trên máy và Sheet của bạn) ---------- */
@@ -1002,8 +1002,8 @@ function showSplash(force){
   const go=()=>{d.classList.add('out');setTimeout(()=>d.remove(),450);try{localStorage.setItem('olf-splash',TODAY)}catch(e){}};
   d.addEventListener('click',go);setTimeout(go,7000);
 }
-const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
-const SUB=['cd-lap','bao-cao','cd-chung','cd-giao-dien','cd-dong-bo','cd-du-lieu','yeu','no','muc-tieu','phan-tich','ke-hoach','tra-no'];
+const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Hũ hạn mức'],'thu-chi':[pgTx,'Thu chi'],'hoa-don':[pgBills,'Hóa đơn trả sau'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'ghi-chu':[pgCustody,'Ghi chú riêng'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
+const SUB=['cd-lap','bao-cao','ghi-chu','cd-chung','cd-giao-dien','cd-dong-bo','cd-du-lieu','yeu','no','muc-tieu','phan-tich','ke-hoach','tra-no'];
 const TABS=[['tong-quan','chart','Tổng quan'],['hu','jar','Hũ'],['thu-chi','memo','Thu chi'],['hoa-don','receipt','Hóa đơn'],['them','gear','Cài đặt']];
 const route=()=>{const r=location.hash.slice(1);return PAGES[r]?r:'tong-quan'};
 let lastRoute='';
