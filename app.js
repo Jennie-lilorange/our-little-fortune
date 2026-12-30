@@ -634,7 +634,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Hóa đơn sắp phải trả</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=39;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=40;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -841,6 +841,12 @@ const seasonCard=()=>{const p=seasonPref(),cur=seasonNow(),sd=sakuraSide();
 applySeason();
 
 /* ---------- Khoản lặp hàng tháng ---------- */
+function applyMig(){
+  if(!S||S.mig1)return;
+  const add=[['suk','Sức khỏe và thuốc men','heart','both','spend',0],['khc','Quỹ khẩn cấp','piggy','both','fixed',1],['cf','Cafe và trà sữa','bowl','both','spend',0],['dep','Làm đẹp và chăm sóc','star','both','spend',0],['dl','Du lịch và hẹn hò','plane','both','fixed',1],['hoc','Học tập và tiếng Anh','card','a','spend',0],['cn3','Công cụ và nghề 3D','bolt','b','spend',0],['sdg','Góp cho thế giới (SDGs)','jar','both','fixed',1],['hh','Hiếu hỷ và gia đình','gift','both','spend',0]];
+  add.forEach(a=>{if(!S.jars.some(j=>j.id===a[0]))S.jars.push({id:a[0],name:a[1],ico:a[2],owner:a[3],cap:0,kind:a[4],saving:!!a[5]})});
+  S.mig1=1;save();
+}
 function applyRecur(){
   if(!S||!S.recur||!S.recur.length)return;
   const td=+TODAY.slice(8,10);let ch=false;S.recurSkip=S.recurSkip||[];
@@ -983,7 +989,7 @@ const TABS=[['tong-quan','chart','Tổng quan'],['hu','jar','Hũ'],['thu-chi','m
 const route=()=>{const r=location.hash.slice(1);return PAGES[r]?r:'tong-quan'};
 let lastRoute='';
 function render(){
-  try{applyRecur()}catch(e){}
+  try{applyMig();applyRecur()}catch(e){}
   const r=route(),pg=PAGES[r];
   const sub=SUB.includes(r);
   const home=r==='tong-quan',ttl=home?esc(appTitle()):pg[1];
