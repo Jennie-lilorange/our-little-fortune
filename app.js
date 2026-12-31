@@ -641,7 +641,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=58;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=60;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -1060,9 +1060,9 @@ function render(){
   const sub=SUB.includes(r);
   const home=r==='tong-quan',ttl=home?esc(appTitle()):pg[1];
   $('#bar').className='bar'+(home?'':' ctr');
-  const cd=['he','thu','dong'].includes(document.body.dataset.season)?`<img class="cdeco" src="icons/deco-${document.body.dataset.season}.webp" alt="">`:'';
+  const cd=(document.body.dataset.season==='thu'?'<img class="garl" src="icons/garland-thu.webp" alt="">':'')+(['he','thu','dong'].includes(document.body.dataset.season)?`<img class="cdeco" src="icons/deco-${document.body.dataset.season}.webp" alt="">`:'');
   $('#bar').innerHTML=cd+(home?`<div><h1>${ttl}</h1><div class="sub">Hôm nay ${dLabel(TODAY)}/${TODAY.slice(0,4)}</div></div>`:`${sub?`<button class="ib bk" data-act="go" data-to="them" aria-label="Quay lại">${I('back')}</button>`:''}<div class="bc"><span class="bs"><img src="icons/fx-${document.body.dataset.season||'mac'}-1.webp" alt=""></span><h1>${ttl}</h1><span class="bs"><img src="icons/fx-${document.body.dataset.season||'mac'}-${FXN[document.body.dataset.season]>1?2:1}.webp" alt=""></span></div>`);
-  $('#page').innerHTML=pg[0]();
+  $('#page').innerHTML=pg[0]()+(home?'':`<div class="scene"><img src="icons/ft-${document.body.dataset.season||'mac'}.webp" alt=""></div>`);
   const tab=(sub||r==='cai-dat')?'them':r;
   $('#tabs').innerHTML=TABS.map(t=>`<button data-act="go" data-to="${t[0]}" ${t[0]===tab?'aria-current="page"':''}><span class="ti">${FL[t[1]]}</span>${t[2]}</button>`).join('');
   const f=$('#fab');f.hidden=!['hu','thu-chi'].includes(r);f.innerHTML=I('plus');
