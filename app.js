@@ -641,7 +641,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=61;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=62;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -808,15 +808,15 @@ function loveForm(){
 const DEF_TITLE='Our little fortune - PQunyt⛅️';
 const appTitle=()=>(((D().settings||{}).title)||'').trim()||DEF_TITLE;
 /* ---------- Giao diện theo mùa (lưu trên từng máy) ---------- */
-const SEASONS={mac:'Mặc định',qp:'Quít x Pyn',xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông'};
+const SEASONS={mac:'Mặc định',qp:'Quít x Pyn',aq:'Aqua x Luminous 2027',xuan:'Xuân',he:'Hè',thu:'Thu',dong:'Đông'};
 const seasonPref=()=>{try{return localStorage.getItem('olf-season')||'mac'}catch(e){return'mac'}};
 const seasonAuto=()=>{const m=new Date().getMonth()+1;return m<=3?'xuan':m<=6?'he':m<=9?'thu':'dong'};
 const seasonNow=()=>{const p=seasonPref();return SEASONS[p]?p:seasonAuto()};
-const FXN={mac:3,qp:3,xuan:1,he:2,thu:1,dong:2};
+const FXN={mac:3,qp:3,aq:2,xuan:1,he:2,thu:1,dong:2};
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
   document.body.dataset.season=s;document.documentElement.dataset.season=s;if(typeof sbSkin==='function')sbSkin();document.body.dataset.sak=sakuraSide();
-  {const tc={qp:'#7be3bd',mac:'#ffd95a',xuan:'#f8a5c5',he:'#78d2f3',thu:'#fbb76f',dong:'#9fb1f6'}[s],m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
+  {const tc={qp:'#7be3bd',mac:'#ffd95a',xuan:'#f8a5c5',he:'#78d2f3',aq:'#4fa3ff',thu:'#fbb76f',dong:'#9fb1f6'}[s],m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
   let fx=document.getElementById('fx');
   if(p==='off'){if(fx)fx.remove();return}
   if(!fx){fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx)}
@@ -835,7 +835,7 @@ const titleCard=()=>`<div class="card stack"><h2>Tên ở đầu trang</h2><div 
   <button class="btn pri" data-act="savetitle">Lưu</button></div>`;
 const sakuraSide=()=>{try{return localStorage.getItem('olf-sakura')==='r'?'r':'l'}catch(e){return'l'}};
 const seasonCard=()=>{const p=seasonPref(),cur=seasonNow(),sd=sakuraSide();
-  const o=[['mac','Mặc định'],['qp','Quít x Pyn'],['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
+  const o=[['mac','Mặc định'],['qp','Quít x Pyn'],['aq','Aqua x Luminous 2027'],['auto','Tự động'],['xuan','Xuân'],['he','Hè'],['thu','Thu'],['dong','Đông'],['off','Tắt hiệu ứng']];
   return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">${cur==='mac'?'Đang dùng giao diện mặc định (vàng, gà con, dưa hấu, quả quýt).':'Đang là mùa '+SEASONS[cur]+'.'} Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
   <div class="chips">${o.map(x=>`<button data-act="season" data-v="${x[0]}" aria-pressed="${p===x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="muted">Cành hoa anh đào nằm ở:</div><div class="chips"><button data-act="sakside" data-v="r" aria-pressed="${sd==='r'}">Góc phải</button><button data-act="sakside" data-v="l" aria-pressed="${sd==='l'}">Góc trái</button></div></div>`};
