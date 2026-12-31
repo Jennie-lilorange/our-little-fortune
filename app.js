@@ -516,7 +516,7 @@ function pgMore(){
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
   return`<div class="mgrid">
    ${t('no','shake','Nợ nhau',open||'')}${t('ke-hoach','cal','Kế hoạch 2027')}${t('tra-no','wings','Trả nợ vay')}
-   ${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','chart','Phân tích')}
+   ${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','pie','Phân tích')}
    ${t('cai-dat','gear','Cài đặt')}</div>
   <div class="card" style="margin-top:14px"><div class="muted">${Math.abs(n)>=1?esc(nm(n>0?'b':'a'))+' nợ '+esc(nm(n>0?'a':'b'))+' '+fm(Math.abs(n)):'Hai đứa không nợ nhau'}</div></div>`;
 }
@@ -634,13 +634,13 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=45;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=46;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
   const sh=x=>`<div class="sech"><span>${x}</span></div>`;
-  return`${sh('Cài đặt')}<div class="mgrid">${t('cd-chung','gear2','Cài đặt chung')}${t('cd-giao-dien','palette','Giao diện')}${t('cd-dong-bo','cloud','Đồng bộ Google Sheet')}${t('cd-lap','receipt','Khoản lặp hàng tháng')}${t('cd-du-lieu','box','Dữ liệu')}</div>
-  ${sh('Tiện ích')}<div class="mgrid">${t('yeu','heart','Ngày yêu nhau')}${t('no','shake','Nợ nhau',open||'')}${t('ke-hoach','cal','Kế hoạch 2027')}${t('tra-no','wings','Trả nợ vay')}${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','chart','Phân tích')}${t('bao-cao','memo','Báo cáo tháng')}${t('ghi-chu','box','Ghi chú riêng')}</div>
+  return`${sh('Cài đặt')}<div class="mgrid">${t('cd-chung','gear2','Cài đặt chung')}${t('cd-giao-dien','palette','Giao diện')}${t('cd-dong-bo','cloud','Đồng bộ Google Sheet')}${t('cd-lap','loop','Khoản lặp hàng tháng')}${t('cd-du-lieu','box','Dữ liệu')}</div>
+  ${sh('Tiện ích')}<div class="mgrid">${t('yeu','heart','Ngày yêu nhau')}${t('no','shake','Nợ nhau',open||'')}${t('ke-hoach','cal','Kế hoạch 2027')}${t('tra-no','wings','Trả nợ vay')}${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','pie','Phân tích')}${t('bao-cao','report','Báo cáo tháng')}${t('ghi-chu','diary','Ghi chú riêng')}</div>
   <div class="muted ctr" style="margin-top:10px;font-size:12px">Cập nhật ${UPDATE_NO}</div>`;
 }
 function pgSetGeneral(){const d=D();return`<div class="card stack"><h2>Hai người</h2>
