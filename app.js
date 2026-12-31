@@ -552,7 +552,7 @@ function heroCard(ym,M){
   return loveCard()+`<div class="hero"><div class="ht"><div class="hs">${hr<11?'Chào buổi sáng':hr<18?'Chào buổi chiều':'Chào buổi tối'}</div><div class="hn">${esc(nm('a'))} và ${esc(nm('b'))}</div>
     <div class="hp"><i style="width:${pct}%"></i></div><div class="hm">${mLabel(ym)}: đã trả ${pct}% kế hoạch</div>
     ${nx?`<div class="hd">${FL.cal}<span>${esc(nx.j.name)} ${dd===0?'hôm nay':'còn '+dd+' ngày'} (ngày ${nx.j.dueDay})</span></div>`:''}</div>
-   <div class="hi">${FL.teddy}</div></div>`;
+   <div class="hi"><img src="icons/welcome-chick.webp" alt=""></div></div>`;
 }
 function homeAnalysis(ym){
   const d=D();
@@ -808,7 +808,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=69;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=70;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -906,7 +906,7 @@ function loveCalc(start){
 const LV=()=>{const l=D().love;return l&&l.start?l:null};
 const GSVG={f:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="6" r="3.600"/><path d="M8 9.600V15M5.200 12.600h5.600"/></svg>',m:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.400" cy="9.600" r="3.600"/><path d="M9 7l4.600-4.600M9.600 2.400h4v4"/></svg>'};
 const lvTags=p=>{const a=ageOf(p.birth),z=zodiac(p.birth);const g='';const t=[g,a!=null?a+' tuổi':''].filter(Boolean).join(' · ');return(t?`<span class="lt ${p.g==='m'?'lm':'lf'}">${p.g==='m'?GSVG.m:p.g==='f'?GSVG.f:''}${t}</span>`:'')+(z?`<span class="lt lz">${z.n}</span>`:'')};
-const lvAv=(p,cls='')=>`<span class="lav ${cls}">${p&&p.photo?`<img src="${p.photo}" alt="">`:'<i>'+FL.teddy+'</i>'}</span>`;
+const lvAv=(p,cls='')=>{const L=D().love||{},who=p&&L.b===p?'b':'a';return`<span class="lav ${cls}">${p&&p.photo?`<img src="${p.photo}" alt="">`:'<i><img src="icons/'+(who==='b'?'melon':'quyt')+'.webp" alt=""></i>'}</span>`};
 function loveCard(){
   const l=LV();
   if(!l)return`<button class="lcard lempty" data-act="go" data-to="yeu"><span class="lh pulse">${FL.heart}</span><span><b>Đếm ngày yêu nhau</b><br><small>Bấm để thêm ngày bắt đầu, ảnh và tên hai bạn</small></span></button>`;
