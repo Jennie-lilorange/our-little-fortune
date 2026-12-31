@@ -397,14 +397,13 @@ body[data-season=dong] .fab{background:#8497ee;box-shadow:0 8px 20px rgba(110,13
 .pit{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
 .pit+.pit{border-top:1px solid var(--line)}.pit span{flex:1}.pit.on{background:var(--soft)}.pit b{color:var(--pink)}
 
-html{--sb:#eab11b;--sbt:#fff1b8;scrollbar-width:thin;scrollbar-color:var(--sb) var(--sbt)}
-html[data-season=mac]{--sb:#eab11b;--sbt:#fff1b8}
-html[data-season=qp]{--sb:#25b98a;--sbt:#d7f3e6}
-html[data-season=xuan]{--sb:#ee7aa6;--sbt:#fde1ec}
-html[data-season=he]{--sb:#3aa9d9;--sbt:#d6f0fb}
-html[data-season=thu]{--sb:#ee9650;--sbt:#fbe5d0}
-html[data-season=dong]{--sb:#7388e6;--sbt:#e1e6fb}
-::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:var(--sbt);border-radius:9px}::-webkit-scrollbar-thumb{background:var(--sb);border-radius:9px;border:2px solid var(--sbt)}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+html{--sb:#eab11b;--sbt:#fff1b8}
+html[data-season=qp]{--sb:#25b98a;--sbt:#d7f3e6}html[data-season=xuan]{--sb:#ee7aa6;--sbt:#fde1ec}html[data-season=he]{--sb:#3aa9d9;--sbt:#d6f0fb}html[data-season=thu]{--sb:#ee9650;--sbt:#fbe5d0}html[data-season=dong]{--sb:#7388e6;--sbt:#e1e6fb}
+#sbar{position:fixed;right:3px;top:96px;bottom:92px;width:34px;z-index:60;pointer-events:none;opacity:0;transition:opacity .35s}
+#sbar.on{opacity:1}#sbar.idle{opacity:.55}
+#sbar::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px;border-radius:5px;background:var(--sbt);box-shadow:inset 0 0 0 1px var(--sb)}
+#sbar img{position:absolute;left:0;top:0;width:34px;height:34px;object-fit:contain;pointer-events:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));will-change:transform}
 
 #chk{position:fixed;top:0;right:3px;width:40px;height:40px;z-index:6;pointer-events:none;opacity:0;transition:opacity .35s}
 #chk.on{opacity:1}#chk img{width:40px;height:40px;display:block;filter:drop-shadow(0 3px 4px rgba(120,80,0,.28))}

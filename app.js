@@ -641,7 +641,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=55;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=56;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -822,7 +822,7 @@ const FXSVG={
 };
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
-  document.body.dataset.season=s;document.documentElement.dataset.season=s;document.body.dataset.sak=sakuraSide();
+  document.body.dataset.season=s;document.documentElement.dataset.season=s;if(typeof sbSkin==='function')sbSkin();document.body.dataset.sak=sakuraSide();
   {const tc={qp:'#7be3bd',mac:'#ffd95a',xuan:'#f8a5c5',he:'#78d2f3',thu:'#fbb76f',dong:'#9fb1f6'}[s],m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
   let fx=document.getElementById('fx');
   if(p==='off'){if(fx)fx.remove();return}
@@ -846,7 +846,30 @@ const seasonCard=()=>{const p=seasonPref(),cur=seasonNow(),sd=sakuraSide();
   return`<div class="card stack"><h2>Giao diện theo mùa</h2><div class="muted">${cur==='mac'?'Đang dùng giao diện mặc định (vàng, gà con, dưa hấu, quả quýt).':'Đang là mùa '+SEASONS[cur]+'.'} Tự động: tháng 1 đến 3 là xuân (hoa anh đào rơi), 4 đến 6 là hè, 7 đến 9 là thu, 10 đến 12 là đông. Chọn riêng trên từng máy.</div>
   <div class="chips">${o.map(x=>`<button data-act="season" data-v="${x[0]}" aria-pressed="${p===x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="muted">Cành hoa anh đào nằm ở:</div><div class="chips"><button data-act="sakside" data-v="r" aria-pressed="${sd==='r'}">Góc phải</button><button data-act="sakside" data-v="l" aria-pressed="${sd==='l'}">Góc trái</button></div></div>`};
-applySeason();
+/* ---------- Thanh cuộn có hình theo mùa ---------- */
+const SB={el:null,img:null,drag:null,t:0};
+function sbInit(){
+  if(SB.el)return;
+  const e=document.createElement('div');e.id='sbar';e.setAttribute('aria-hidden','true');e.innerHTML='<img alt="">';document.body.appendChild(e);
+  SB.el=e;SB.img=e.firstChild;sbSkin();
+  const upd=()=>{
+    const de=document.documentElement,max=de.scrollHeight-innerHeight;
+    if(max<40){e.classList.remove('on');return}
+    const th=e.clientHeight-34,y=(scrollY/max)*th;
+    SB.img.style.transform='translateY('+Math.max(0,Math.min(th,y))+'px)';
+    e.classList.add('on');e.classList.remove('idle');clearTimeout(SB.t);SB.t=setTimeout(()=>e.classList.add('idle'),1200)};
+  SB.upd=upd;
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+  try{new ResizeObserver(upd).observe(document.body)}catch(x){}
+  SB.img.addEventListener('pointerdown',ev=>{SB.drag={y:ev.clientY,s:scrollY};SB.img.setPointerCapture(ev.pointerId);SB.img.style.cursor='grabbing'});
+  SB.img.addEventListener('pointermove',ev=>{if(!SB.drag)return;const de=document.documentElement,max=de.scrollHeight-innerHeight,th=e.clientHeight-34;scrollTo(0,SB.drag.s+(ev.clientY-SB.drag.y)/th*max)});
+  const end=()=>{SB.drag=null;SB.img.style.cursor='grab'};
+  SB.img.addEventListener('pointerup',end);SB.img.addEventListener('pointercancel',end);
+  upd();
+}
+function sbSkin(){if(!SB.img)return;SB.img.src='icons/sb-'+(document.body.dataset.season||'mac')+'.webp';if(SB.upd)setTimeout(SB.upd,50)}
+
+applySeason();sbInit();
 
 /* ---------- Khoản lặp hàng tháng ---------- */
 const NAME_MAP={'Mẹ Quýt cho tiền nhà':'Mẹ tiếp tế 🍊','Ba Quýt cho':'Ba tài trợ','Mẹ Pyn cho tiền nhà':'Mẹ bơm ngân sách','Ba Pyn cho':'Ba viện trợ','Lương Pyn':'Công sức của Pyn','Quýt đi dạy':'Tiền bán chất xám','Tiền thưởng':'Lộc bất ngờ','Tiền tiết kiệm':'Của để dành','Tiền làm thêm':'Tiền cày cuốc'};
