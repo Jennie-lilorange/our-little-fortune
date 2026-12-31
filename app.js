@@ -463,7 +463,8 @@ function pgJars(){
   ${detailCard(ym)}
   <button class="btn block" data-act="go" data-to="ke-hoach">Định mức mặc định và kế hoạch 2027</button>
   ${chips('jf',[{v:'all',l:'Tất cả'},{v:'both',l:'Chung'},{v:'a',l:esc(nm('a'))},{v:'b',l:esc(nm('b'))}],jarFilter)}
-  ${list.map(j=>jarCard(j,ym)).join('')||'<div class="card empty">Chưa có hũ nào ở nhóm này</div>'}
+  ${list.length?[1,2,3,4,5,0].map(g=>{const ls=list.filter(j=>(JGRP[j.id]||0)===g);if(!ls.length)return'';const G=JGRP_OF(g),tot=ls.reduce((a,j)=>a+jarState(j,ym).cap,0);
+    return`<section class="gsec" style="--gc:${G.c}"><div class="gh"><b>${g?String(g).padStart(2,'0')+'. ':''}${esc(G.n)}</b><span>${esc(G.t)}</span><em>${ls.length} hũ · ${fm(tot)}</em></div>${ls.map(j=>jarCard(j,ym)).join('')}</section>`}).join(''):'<div class="card empty">Chưa có hũ nào ở nhóm này</div>'}
   <button class="btn pri block" data-act="newjar">+ Thêm hũ mới</button>`;
 }
 let txType='all',txWho='all';
@@ -634,7 +635,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=47;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=48;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -850,6 +851,19 @@ function applyNames(){
   (S.txs||[]).forEach(t=>{if(t.type==='in')t.note=f(t.note)});
   S.mig4=1;save();
 }
+/* ---------- nhóm hũ + tên mới (Quít chọn 31/12) ---------- */
+const JNEW={nha:'Tổ ấm nhỏ 🏠',an:'Nuôi hai cái bụng 🍚',dien:'Giữ Chuỗi ⚡',cc:'Lệ phí làm cư dân 🏢',xang:'Tiếp Nhiên Liệu 🛵',suk:'Hệ Thống Bảo Trì "Body" 🩺',momo:'Trả tự do cho MoMo 🕊️',sac:'Hẹn ngày xa em... 💔',shbm:'Hoàn vốn cho Mẹ 💗',khc:'Phao cứu sinh 🛟',tk:'Tích Tiểu Thành Đại 🐣 (Hũ Không Được Đụng 🔒)',hoc:'Đầu tư chất xám 🧠',sub:'Cuộc Sống Có Bản Quyền 🎟️',hh:'Tinh thần Ngoại giao (Hiếu hỷ & Gia đình) 💌',ngoai:'Đổi Khẩu Vị 🍱 (Đổi Gió Weekend 🌿)',cf:'Trạm sạc tâm hồn 🧋',dl:'Đi đâu cũng được, miễn hai đứa không cự lộn 🧳',qua:'Duy trì Ngoại Giao 🎁',dep:'Update Version ✨',gt:'Bao nhiêu tiền đổi lấy "HAHAHAHA" 😂',spa:'Quýt lại gây án 🛍️',spb:'Pyn cũng không vừa 🛒'};
+const JORDER=['nha','an','dien','cc','xang','suk','momo','sac','shbm','khc','tk','hoc','sub','hh','ngoai','cf','dl','qua','dep','gt','spa','spb'];
+const JGRP={nha:1,an:1,dien:1,cc:1,xang:1,suk:1,momo:2,sac:2,shbm:2,khc:3,tk:3,hoc:4,sub:4,hh:4,ngoai:5,cf:5,dl:5,qua:5,dep:5,gt:5,spa:5,spb:5};
+const JGRP_OF=g=>JGRPS[g]||{n:'Hũ khác',c:'#9aa3b5',t:'Hũ bạn thêm sau'};
+const JGRPS=[null,{n:'Thiết yếu',c:'#FF7777',t:'Tổ ấm, ăn uống, điện nước, sức khỏe'},{n:'Nghĩa vụ',c:'#FFB52E',t:'Các khoản phải trả đúng hẹn'},{n:'An toàn',c:'#45C99A',t:'Phao cứu sinh và tiền để dành'},{n:'Phát triển',c:'#4DABF7',t:'Học tập, cuộc sống, tình cảm gia đình'},{n:'Tận hưởng',c:'#B17CF5',t:'Ăn chơi, du lịch, mua sắm, làm đẹp'}];
+function applyMig5(){
+  if(!S||S.mig5)return;
+  S.jars.forEach(j=>{if(JNEW[j.id])j.name=JNEW[j.id]});
+  const rank=j=>{const i=JORDER.indexOf(j.id);return i<0?999:i};
+  S.jars=S.jars.map((j,i)=>[j,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
+  S.mig5=1;save();
+}
 function applyMig(){
   if(!S||S.mig3)return;
   const keep=[['suk','Sức khỏe và thuốc men','heart','both','spend',0],['khc','Quỹ khẩn cấp','piggy','both','fixed',1],['cf','Cafe và trà sữa','bowl','both','spend',0],['dep','Làm đẹp và chăm sóc','star','both','spend',0],['dl','Du lịch và hẹn hò','plane','both','fixed',1],['hoc','Học tập và tiếng Anh','card','a','spend',0],['hh','Hiếu hỷ và gia đình','gift','both','spend',0]];
@@ -1016,7 +1030,7 @@ const TABS=[['tong-quan','chart','Bức tranh'],['hu','jar','Kho báu'],['thu-ch
 const route=()=>{const r=location.hash.slice(1);return PAGES[r]?r:'tong-quan'};
 let lastRoute='';
 function render(){
-  try{applyMig();applyNames();applyRecur()}catch(e){}
+  try{applyMig();applyNames();applyMig5();applyRecur()}catch(e){}
   const r=route(),pg=PAGES[r];
   const sub=SUB.includes(r);
   const home=r==='tong-quan',ttl=home?esc(appTitle()):pg[1];
