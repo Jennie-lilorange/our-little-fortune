@@ -131,8 +131,8 @@ const serialD=ds=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(ds||'');return m?Math
 function sheetPayload(){
   const d=D();
   const kind=j=>j.saving?'Tiết kiệm':jarKind(j)==='fixed'?'Cố định':'Chi tiêu';
-  const jars=d.jars.slice(0,15),jr=[],cap=[];
-  for(let i=0;i<15;i++){const j=jars[i];jr.push(j?[j.name,kind(j),nm(j.owner),j.dueDay||'']:['','','','']);cap.push(MONTHS27.map(m=>j?jarCap(j,m):''))}
+  const jars=d.jars.slice(0,25),jr=[],cap=[];
+  for(let i=0;i<25;i++){const j=jars[i];jr.push(j?[j.name,kind(j),nm(j.owner),j.dueDay||'']:['','','','']);cap.push(MONTHS27.map(m=>j?jarCap(j,m):''))}
   const inc=[];for(let i=0;i<6;i++){const x=(d.settings.incomePlan||[])[i];inc.push(x?[x.name,nm(x.who),x.amount]:['','',''])}
   const txs=d.txs.filter(t=>t.date>='2027-01').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(0,990).map(t=>{
     const out=t.type==='out',j=out?jarOf(t.jar):null;
@@ -152,7 +152,7 @@ async function gsCall(body){
 }
 function gsBatch(){
   const p=sheetPayload(),w=[],cl=["'Thu chi'!A5:F1000"],P=(range,values)=>w.push({range,values});
-  P("'Danh mục'!A4:D18",p.jr);P("'Kế hoạch hũ'!D5:O19",p.cap);P("'Tổng quan'!A6:C11",p.inc);
+  P("'Danh mục'!A4:D28",p.jr);P("'Kế hoạch hũ'!D5:O29",p.cap);P("'Tổng quan'!A6:C11",p.inc);
   if(p.txs.length)P("'Thu chi'!A5:F"+(4+p.txs.length),p.txs);
   P("'Hóa đơn và nợ'!A5:D24",p.bills);P("'Hóa đơn và nợ'!F5:F24",p.paid);P("'Hóa đơn và nợ'!A29:E40",p.debts);P("'Hóa đơn và nợ'!A46:F47",p.loans);
   return{writes:w,clears:cl};
@@ -471,7 +471,7 @@ function txRow(t){
   const j=t.type==='out'?jarOf(t.jar):null;
   const sub=t.type==='out'?`${esc(j?j.name:'Không hũ')} · ${esc(nm(t.who))}${t.paidBy&&t.paidBy!==t.who&&t.who!=='both'?' · '+esc(nm(t.paidBy))+' trả hộ':(t.who==='both'&&t.paidBy?' · '+esc(nm(t.paidBy))+' trả':'')}`:esc(nm(t.who));
   const ic=t.type==='out'?jico(j):`<span class="ico" style="background:var(--okbg);color:var(--ok)">${I('up')}</span>`;
-  return`<button class="it" data-act="tx" data-id="${t.id}">${ic}<div class="mid"><b>${esc(t.note||(t.type==='out'?'Khoản chi':'Khoản thu'))}</b><span>${sub}</span></div><div class="amt ${t.type==='in'?'good':''}">${t.type==='in'?'+':'-'}${fm(t.amount)}</div></button>`;
+  return`<button class="it" data-act="tx" data-id="${t.id}">${ic}<div class="mid"><b>${esc(t.note||(t.type==='out'?'Khoản chi':'Khoản thu'))}</b><span>${sub}</span></div><div class="amt ${t.type==='in'?'good':'bad'}">${t.type==='in'?'+':'-'}${fm(t.amount)}</div></button>`;
 }
 function pgTx(){
   const ym=viewYm,T=totals(ym);
@@ -634,7 +634,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=46;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=47;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
