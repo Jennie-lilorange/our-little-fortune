@@ -641,7 +641,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=56;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=58;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -812,14 +812,7 @@ const SEASONS={mac:'Mặc định',qp:'Quít x Pyn',xuan:'Xuân',he:'Hè',thu:'T
 const seasonPref=()=>{try{return localStorage.getItem('olf-season')||'mac'}catch(e){return'mac'}};
 const seasonAuto=()=>{const m=new Date().getMonth()+1;return m<=3?'xuan':m<=6?'he':m<=9?'thu':'dong'};
 const seasonNow=()=>{const p=seasonPref();return SEASONS[p]?p:seasonAuto()};
-const FXSVG={
- qp:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 21C3 9 9 3 21 3c0 12-6 18-18 18z" fill="#5ed49a"/><path d="M5 19C9 13 13 9 18 6" stroke="#e8ffe9" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>',
- mac:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1l3 7 7 .8-5.300 4.800 1.600 7.400L12 17.200 5.700 21l1.600-7.400L2 8.800 9 8z" fill="#ffd95a" stroke="#fff3a8" stroke-width="1.200" stroke-linejoin="round"/></svg>',
- xuan:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c3 3 5 6 4 10-1.500 3-4 5-4 5s-2.500-2-4-5c-1-4 1-7 4-10z" fill="#ffc2d9"/><path d="M12 5c1 2 1.500 4 .5 6-.5 1-.5 1-.5 1s-1-.5-1.500-1c-.8-2-.5-4 1.500-6z" fill="#ff9bc0"/></svg>',
- thu:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2c2 3 6 4 8 4-1 3 0 6-3 8 1 1 1 3 1 4-3-1-4-1-6 1-2-2-3-2-6-1 0-1 0-3 1-4-3-2-2-5-3-8 2 0 6-1 8-4z" fill="#f3a64d"/><path d="M12 8v13" stroke="#c9741f" stroke-width="1.200"/></svg>',
- dong:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g stroke="#9fb2f5" stroke-width="1.800" stroke-linecap="round" fill="none"><path d="M12 3v18M4 7.500l16 9M4 16.500l16-9"/></g><circle cx="12" cy="12" r="2.200" fill="#9fb2f5"/></svg>',
- he:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be8ff"/><stop offset="1" stop-color="#1ba9ea"/></linearGradient></defs><path d="M12 1C12 1 3 13 3 20a9 9 0 0 0 18 0C21 13 12 1 12 1z" fill="url(#g)"/><ellipse cx="8.500" cy="19" rx="2" ry="3.500" fill="#fff" fill-opacity=".6"/></svg>'
-};
+const FXN={mac:3,qp:3,xuan:1,he:2,thu:1,dong:2};
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
   document.body.dataset.season=s;document.documentElement.dataset.season=s;if(typeof sbSkin==='function')sbSkin();document.body.dataset.sak=sakuraSide();
@@ -828,12 +821,12 @@ function applySeason(){
   if(p==='off'){if(fx)fx.remove();return}
   if(!fx){fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx)}
   fx.className='';
-  const uri='url(data:image/svg+xml;utf8,'+encodeURIComponent(FXSVG[s]).replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/\'/g,'%27')+')';
+  const nk=FXN[s]||1;
   let h='';const n=s==='he'?16:s==='xuan'?22:s==='dong'?28:s==='mac'?14:s==='qp'?16:18;
   for(let i=0;i<n;i++){
     const sz=s==='dong'?10+Math.random()*12:s==='he'?10+Math.random()*10:s==='xuan'?16+Math.random()*14:16+Math.random()*12;
     const dur=(s==='he'?9:10)+Math.random()*9,dl=-Math.random()*dur;
-    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;background-image:${uri};animation-duration:${dur.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s;--sx:${(Math.random()*60-30).toFixed(0)}px;--rot:${(120+Math.random()*200).toFixed(0)}deg"></i>`;
+    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;background-image:url(icons/fx-${s}-${1+Math.floor(Math.random()*nk)}.webp);animation-duration:${dur.toFixed(1)}s;animation-delay:${dl.toFixed(1)}s;--sx:${(Math.random()*60-30).toFixed(0)}px;--rot:${(120+Math.random()*200).toFixed(0)}deg"></i>`;
   }
   fx.innerHTML=h;
 }
@@ -1068,7 +1061,7 @@ function render(){
   const home=r==='tong-quan',ttl=home?esc(appTitle()):pg[1];
   $('#bar').className='bar'+(home?'':' ctr');
   const cd=['he','thu','dong'].includes(document.body.dataset.season)?`<img class="cdeco" src="icons/deco-${document.body.dataset.season}.webp" alt="">`:'';
-  $('#bar').innerHTML=cd+(home?`<div><h1>${ttl}</h1><div class="sub">Hôm nay ${dLabel(TODAY)}/${TODAY.slice(0,4)}</div></div>`:`${sub?`<button class="ib bk" data-act="go" data-to="them" aria-label="Quay lại">${I('back')}</button>`:''}<div class="bc"><span class="bs">${FL.sparkle}</span><h1>${ttl}</h1><span class="bs">${FL.sparkle}</span></div>`);
+  $('#bar').innerHTML=cd+(home?`<div><h1>${ttl}</h1><div class="sub">Hôm nay ${dLabel(TODAY)}/${TODAY.slice(0,4)}</div></div>`:`${sub?`<button class="ib bk" data-act="go" data-to="them" aria-label="Quay lại">${I('back')}</button>`:''}<div class="bc"><span class="bs"><img src="icons/fx-${document.body.dataset.season||'mac'}-1.webp" alt=""></span><h1>${ttl}</h1><span class="bs"><img src="icons/fx-${document.body.dataset.season||'mac'}-${FXN[document.body.dataset.season]>1?2:1}.webp" alt=""></span></div>`);
   $('#page').innerHTML=pg[0]();
   const tab=(sub||r==='cai-dat')?'them':r;
   $('#tabs').innerHTML=TABS.map(t=>`<button data-act="go" data-to="${t[0]}" ${t[0]===tab?'aria-current="page"':''}><span class="ti">${FL[t[1]]}</span>${t[2]}</button>`).join('');
