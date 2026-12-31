@@ -531,6 +531,12 @@ body[data-season=aq] .fab{background:linear-gradient(135deg,#2f6bff,#4fc9d8);box
 html[data-season=aq]{--sb:#2f6bff;--sbt:#cfe0ff}
 body[data-season=aq]{--spa:#d7f7f2;--spb:#cfe0ff;--spc:#e8f1ff}
 body[data-season=aq] .btn{background:#e3edff;color:#1f4fc4}body[data-season=aq] .btn.pri{background:linear-gradient(135deg,#2f6bff,#4fc9d8);color:#fff}body[data-season=aq] .chips button{background:#e8f1ff;color:#1f4fc4}body[data-season=aq] .chips button[aria-pressed=true]{background:#2f6bff;color:#fff}
+#utoast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#2f2a45;color:#fff;padding:10px 12px 10px 16px;border-radius:99px;display:flex;gap:12px;align-items:center;font-size:13px;font-weight:700;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#utoast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#utoast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#utoast button{background:var(--accent);color:#fff;border-radius:99px;padding:6px 12px;font-weight:800;flex:0 0 auto}
+.hrow{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.hrow:first-of-type{border-top:0}
+.hh{display:flex;justify-content:space-between;font-size:13px}.hh span{color:var(--muted)}.ht{font-size:14px}
+.srch{display:flex;gap:8px;align-items:center}.srch input{flex:1;padding:11px 14px;border-radius:99px;border:2px solid var(--line);font:inherit;background:#fff;min-width:0}.srch input:focus{outline:none;border-color:var(--accent)}
 </style>
 </head>
 <body>

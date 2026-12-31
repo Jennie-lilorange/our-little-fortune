@@ -105,16 +105,159 @@ let S=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.jars)S=o}catch(e){}
 function ensure(o){if(o){o.settings=o.settings||{split:'half',incomePlan:[]};o.settings.incomePlan=o.settings.incomePlan||[];o.settings.split=o.settings.split||'half';o.fund=o.fund||{};o.done=o.done||{};o.plan=o.plan||{};o.txs=o.txs||[];o.bills=o.bills||[];o.debts=o.debts||[];o.goals=o.goals||[];o.loans=o.loans||[]}return o}
 ensure(S);
+/* ---------- Gộp dữ liệu hai máy, lịch sử chỉnh sửa, hoàn tác ---------- */
+const ARRS=[['jars'],['txs'],['bills'],['debts'],['goals'],['loans'],['recur'],['recurSkip'],['settings','incomePlan'],['custody','loans']];
+const MAPS=['plan','fund','done'];
+const SKIPK=new Set(['at','_t','_x','hist']);
+const ARRTOP=new Set(ARRS.filter(p=>p.length===1).map(p=>p[0]));
+const getP=(o,p)=>p.reduce((a,k)=>a==null?a:a[k],o);
+const idOf=it=>it&&typeof it==='object'?it.id:it;
+function entriesOf(st){
+  const E=new Map();
+  ARRS.forEach(p=>{const a=getP(st,p);if(Array.isArray(a))a.forEach(it=>{const id=idOf(it);if(id==null)return;E.set('a:'+p.join('.')+':'+id,JSON.stringify(it))})});
+  MAPS.forEach(k=>{const m=st[k]||{};Object.keys(m).forEach(ym=>{const v=m[ym];if(v&&typeof v==='object')Object.keys(v).forEach(id=>E.set('m:'+k+':'+ym+':'+id,JSON.stringify(v[id])))})});
+  Object.keys(st).forEach(k=>{
+    if(SKIPK.has(k)||ARRTOP.has(k)||MAPS.includes(k))return;
+    let v=st[k];
+    if(v&&typeof v==='object'&&!Array.isArray(v)){v=Object.assign({},v);ARRS.forEach(p=>{if(p.length===2&&p[0]===k)delete v[p[1]]})}
+    E.set('k:'+k,JSON.stringify(v));
+  });
+  return E;
+}
+function rebuildSt(out,base,other){
+  const st={};
+  out.forEach((v,k)=>{if(k.startsWith('k:'))st[k.slice(2)]=JSON.parse(v)});
+  ARRS.forEach(p=>{
+    const pre='a:'+p.join('.')+':',seen=new Set(),keys=[];
+    [base,other].forEach(src=>{const a=getP(src,p);if(Array.isArray(a))a.forEach(it=>{const id=idOf(it);if(id==null)return;const key=pre+id;if(!seen.has(key)&&out.has(key)){seen.add(key);keys.push(key)}})});
+    out.forEach((v,k)=>{if(k.startsWith(pre)&&!seen.has(k)){seen.add(k);keys.push(k)}});
+    const arr=keys.map(k=>JSON.parse(out.get(k)));
+    if(p.length===1)st[p[0]]=arr;else{const par=st[p[0]]=st[p[0]]||{};par[p[1]]=arr}
+  });
+  MAPS.forEach(m=>{st[m]={};out.forEach((v,k)=>{if(k.startsWith('m:'+m+':')){const pp=k.split(':'),ym=pp[2],id=pp.slice(3).join(':');(st[m][ym]=st[m][ym]||{})[id]=JSON.parse(v)}})});
+  return st;
+}
+function mergeHist(a,b){
+  const m=new Map();
+  [...(a||[]),...(b||[])].forEach(h=>{const o=m.get(h.id);if(!o)m.set(h.id,Object.assign({},h));else if(h.undone)o.undone=true});
+  return [...m.values()].sort((x,y)=>y.t-x.t).slice(0,60);
+}
+function mergeSt(L,R){
+  const el=entriesOf(L),er=entriesOf(R),lt=L._t||{},rt=R._t||{},lx=L._x||{},rx=R._x||{};
+  const keys=new Set([...el.keys(),...er.keys(),...Object.keys(lx),...Object.keys(rx)]);
+  const base=(R.at||0)>(L.at||0)?R:L,other=base===R?L:R;
+  const out=new Map(),T={},X={},old=Date.now()-60*864e5;
+  keys.forEach(k=>{
+    const hl=el.has(k),hr=er.has(k),tl=hl?(lt[k]||0):0,tr=hr?(rt[k]||0):0,dead=Math.max(lx[k]||0,rx[k]||0);
+    if(hl&&hr){
+      const live=Math.max(tl,tr);
+      if(dead>live){X[k]=dead;return}
+      const v=el.get(k)===er.get(k)?el.get(k):((tr>tl||(tr===tl&&base===R))?er.get(k):el.get(k));
+      out.set(k,v);T[k]=live;
+    }else if(hl||hr){
+      const ts=hl?tl:tr,v=hl?el.get(k):er.get(k);
+      if(dead>ts){if(dead>old)X[k]=dead;return}
+      out.set(k,v);if(ts)T[k]=ts;
+    }else if(dead>old)X[k]=dead;
+  });
+  const st=rebuildSt(out,base,other);
+  st._t=T;st._x=X;st.at=Math.max(L.at||0,R.at||0);st.hist=mergeHist(L.hist,R.hist);
+  return st;
+}
+const entSig=st=>[...entriesOf(st)].sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[0]+'='+e[1]).join('\n')+'|'+(st.hist||[]).map(h=>h.id+(h.undone?'u':'')).join();
+let PREV=null,UNDO_NEXT=null;
+try{if(S)PREV=entriesOf(S)}catch(e){}
+const meNow=()=>{try{return localStorage.getItem('olf-me')||''}catch(e){return''}};
+function track(user){
+  if(!S)return null;
+  const cur=entriesOf(S);
+  if(!PREV){PREV=cur;return null}
+  const now=Date.now(),ch=[];
+  S._t=S._t||{};S._x=S._x||{};
+  cur.forEach((v,k)=>{const p=PREV.get(k);if(p!==v){S._t[k]=now;delete S._x[k];ch.push({k,b:p===undefined?null:p,a:v})}});
+  PREV.forEach((p,k)=>{if(!cur.has(k)){delete S._t[k];S._x[k]=now;ch.push({k,b:p,a:null})}});
+  PREV=cur;
+  if(!(user&&ch.length))return null;
+  const h={id:'h'+now.toString(36)+Math.random().toString(36).slice(2,5),t:now,u:meNow(),n:ch.length,c:ch.length>25?null:ch};
+  if(UNDO_NEXT){h.ud=UNDO_NEXT;UNDO_NEXT=null}
+  S.hist=[h].concat(S.hist||[]).slice(0,60);
+  return h;
+}
+function setEntry(st,k,json){
+  const p=k.split(':');
+  if(p[0]==='a'){
+    const path=p[1].split('.'),id=p.slice(2).join(':');
+    let arr=getP(st,path);
+    if(!Array.isArray(arr)){arr=[];if(path.length===1)st[path[0]]=arr;else{st[path[0]]=st[path[0]]||{};st[path[0]][path[1]]=arr}}
+    const i=arr.findIndex(it=>String(idOf(it))===id);
+    if(json===null){if(i>=0)arr.splice(i,1)}else{const v=JSON.parse(json);if(i>=0)arr[i]=v;else arr.push(v)}
+  }else if(p[0]==='m'){
+    const m=p[1],ym=p[2],id=p.slice(3).join(':');st[m]=st[m]||{};
+    if(json===null){if(st[m][ym]){delete st[m][ym][id];if(!Object.keys(st[m][ym]).length)delete st[m][ym]}}
+    else{st[m][ym]=st[m][ym]||{};st[m][ym][id]=JSON.parse(json)}
+  }else if(p[0]==='k'&&json!==null){
+    const key=p.slice(1).join(':'),v=JSON.parse(json),cur=st[key];
+    if(v&&typeof v==='object'&&!Array.isArray(v)){const keep={};ARRS.forEach(q=>{if(q.length===2&&q[0]===key&&cur)keep[q[1]]=cur[q[1]]});st[key]=Object.assign({},v,keep)}else st[key]=v;
+  }
+}
+function descCh(c){
+  let v;try{v=JSON.parse(c.a!==null?c.a:c.b)}catch(e){v=null}
+  const add=c.b===null,del=c.a===null,verb=add?'Thêm':del?'Xóa':'Sửa',p=c.k.split(':');
+  if(p[0]==='a'){
+    const what={txs:v&&v.type==='in'?'khoản thu':'khoản chi',jars:'hũ',bills:'hóa đơn',debts:'khoản nợ',goals:'mục tiêu','settings.incomePlan':'khoản thu dự kiến','custody.loans':'ghi chú riêng',recur:'khoản lặp',loans:'khoản vay',recurSkip:'khoản lặp'}[p[1]]||'mục';
+    const name=p[1]==='custody.loans'?'':(v&&(v.name||v.note))||'',amt=p[1]!=='custody.loans'&&v&&typeof v==='object'&&v.amount!=null?' '+fm(v.amount):'';
+    return verb+' '+what+(name?' "'+String(name).slice(0,28)+'"':'')+amt;
+  }
+  if(p[0]==='m'){
+    const j=(S&&S.jars||[]).find(x=>x.id===p.slice(3).join(':'));
+    const what={plan:'hạn mức',fund:'tiền bỏ vào hũ',done:'đánh dấu hoàn thành'}[p[1]]||'số liệu';
+    return verb+' '+what+(j?' '+String(j.name).replace(/\s*\(.*$/,''):'')+' ('+mLabel(p[2]).toLowerCase()+')';
+  }
+  return 'Sửa '+({people:'tên hai người',settings:'cài đặt',custody:'ghi chú riêng',love:'thẻ ngày yêu',v:'phiên bản dữ liệu'}[p[1]]||'cài đặt');
+}
+const histWho=h=>h.u==='a'?nm('a'):h.u==='b'?nm('b'):'Ai đó';
+function histText(h){
+  if(!h.c)return h.n+' thay đổi cùng lúc';
+  const d=h.c.map(descCh);
+  return d.slice(0,3).join('; ')+(d.length>3?' và '+(d.length-3)+' thay đổi khác':'');
+}
+function undoHist(id){
+  const h=(S&&S.hist||[]).find(x=>x.id===id);
+  if(!h||h.undone||!h.c)return false;
+  UNDO_NEXT=id;
+  mut(s=>{const hh=(s.hist||[]).find(x=>x.id===id);if(hh)hh.undone=true;h.c.slice().reverse().forEach(c=>setEntry(s,c.k,c.b))});
+  UNDO_NEXT=null;
+  return true;
+}
+let undoT=0;
+function offerUndo(h){
+  if(!h||!h.c||h.c.length>3||!h.c.some(c=>c.k.startsWith('a:txs:')))return;
+  let t=document.getElementById('utoast');if(!t){t=document.createElement('div');t.id='utoast';document.body.appendChild(t)}
+  t.innerHTML='<span>'+esc(descCh(h.c.find(c=>c.k.startsWith('a:txs:'))))+'</span><button type="button" data-act="undo" data-id="'+h.id+'">Hoàn tác</button>';
+  t.classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>t.classList.remove('on'),6500);
+}
+function pgHist(){
+  const me=meNow(),hs=(D().hist||[]);
+  return`<div class="card stack"><h2>Máy này là của ai?</h2><div class="muted">Để ghi đúng tên người sửa trong lịch sử. Chỉ lưu trên máy này.</div>
+   <div class="seg"><button data-act="setme" data-v="a" aria-pressed="${me==='a'}">${esc(nm('a'))}</button><button data-act="setme" data-v="b" aria-pressed="${me==='b'}">${esc(nm('b'))}</button></div></div>
+  <div class="card stack"><h2>Lịch sử chỉnh sửa</h2>
+   ${hs.length?hs.map(h=>{const d=new Date(h.t),ts=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+    return`<div class="hrow"><div class="hh"><b>${esc(histWho(h))}</b><span>${ts}</span></div><div class="ht">${esc(histText(h))}</div>
+     ${h.undone?'<span class="pill">Đã hoàn tác</span>':h.ud?'<span class="pill">Là một lần hoàn tác</span>':h.c?`<button class="btn sm" data-act="undo" data-id="${h.id}">Hoàn tác</button>`:'<span class="muted">Thay đổi lớn, không hoàn tác được</span>'}</div>`}).join(''):'<div class="empty">Chưa có chỉnh sửa nào được ghi lại.</div>'}
+   <div class="muted">Lưu 60 lần sửa gần nhất, đồng bộ giữa hai máy. Hoàn tác chỉ trả lại đúng khoản vừa sửa, không đụng tới việc khác.</div></div>`;
+}
+
 const D=()=>S||SEED;
 const nm=k=>k==='both'?'Chung':D().people[k];
 let db=null;
 function save(){
+  try{track(false)}catch(e){}
   if(S)S.at=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(db&&S)db.doc('app/main').set({json:JSON.stringify(S),at:Date.now()}).catch(()=>{});
   try{scheduleSheet()}catch(e){}
 }
-const mut=fn=>{if(!S)S=mkSeed();fn(S);save();render()};
+const mut=fn=>{if(!S){S=mkSeed();try{PREV=entriesOf(S)}catch(e){}}fn(S);let h=null;try{h=track(true)}catch(e){}save();render();try{offerUndo(h)}catch(e){}};
 (async()=>{
   try{db=await claude.use('db')}catch(e){db=null}
   if(!db)return;
@@ -159,15 +302,18 @@ function gsBatch(){
 }
 const gsTime=()=>{const t=new Date();return pad(t.getHours())+':'+pad(t.getMinutes())};
 function scheduleSheet(){if(!gsCfg())return;clearTimeout(gsTimer);gsTimer=setTimeout(()=>gsPush(true),3000)}
-async function gsPush(quiet){
+async function gsPush(quiet,depth){
   if(!gsCfg()||gsSt.busy||!S)return;
   gsSt={busy:true,ok:null,msg:'Đang lưu lên Sheet…',at:Date.now()};if(!quiet)render();
   try{
     const at=S.at||Date.now();
     const r=await gsCall(Object.assign({action:'save',json:JSON.stringify(S),at,baseAt:gsRemoteAt},gsBatch()));
-    if(r.conflict){gsSt={busy:false,ok:false,msg:'Bạn kia vừa sửa nên mình đã tải bản mới nhất. Nếu thiếu thay đổi vừa rồi thì nhập lại giúp nhé.',at:Date.now()};
-      S=ensure(JSON.parse(r.json));gsRemoteAt=r.at;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-    else{gsRemoteAt=at;gsSt={busy:false,ok:true,msg:'Đã lưu lên Sheet lúc '+gsTime(),at:Date.now()}}
+    if(r.conflict){
+      const Rm=ensure(JSON.parse(r.json));gsRemoteAt=r.at;
+      S=ensure(mergeSt(S,Rm));S.at=Math.max(Date.now(),(Rm.at||0)+1);PREV=entriesOf(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      gsSt={busy:false,ok:true,msg:'Đã gộp thay đổi của hai máy lúc '+gsTime(),at:Date.now()};
+      if((depth||0)<2){render();return gsPush(true,(depth||0)+1)}
+    }else{gsRemoteAt=at;gsSt={busy:false,ok:true,msg:'Đã lưu lên Sheet lúc '+gsTime(),at:Date.now()}}
   }catch(e){gsSt={busy:false,ok:false,msg:'Chưa lưu được: '+String((e&&e.message)||e).slice(0,120),at:Date.now()}}
   render();
 }
@@ -177,10 +323,14 @@ async function gsPull(quiet){
     const r=await gsCall({action:'get'});
     if(!r.json){if(S)await gsPush(true);else{gsSt={busy:false,ok:true,msg:'Đã kết nối lúc '+gsTime()+'. Sheet đang trống, bạn nhập dữ liệu để bắt đầu.',at:Date.now()};render()}return}
     gsRemoteAt=r.at||0;
-    if(!S||gsRemoteAt>(S.at||0)){S=ensure(JSON.parse(r.json));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-      gsSt={busy:false,ok:true,msg:'Đã tải bản mới nhất lúc '+gsTime(),at:Date.now()};render()}
-    else if((S.at||0)>gsRemoteAt)await gsPush(true);
-    else if(!quiet){gsSt={busy:false,ok:true,msg:'Đã khớp với Sheet lúc '+gsTime(),at:Date.now()};render()}
+    const Rm=ensure(JSON.parse(r.json));
+    if(!S){S=Rm;PREV=entriesOf(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      gsSt={busy:false,ok:true,msg:'Đã tải bản mới nhất lúc '+gsTime(),at:Date.now()};render();return}
+    const M=ensure(mergeSt(S,Rm)),sM=entSig(M),toLocal=sM!==entSig(S),toRemote=sM!==entSig(Rm);
+    if(toLocal){S=M;PREV=entriesOf(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      gsSt={busy:false,ok:true,msg:'Đã gộp với bản của bạn kia lúc '+gsTime(),at:Date.now()};render()}
+    if(toRemote){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await gsPush(true)}
+    else if(!quiet&&!toLocal){gsSt={busy:false,ok:true,msg:'Đã khớp với Sheet lúc '+gsTime(),at:Date.now()};render()}
   }catch(e){if(!quiet){gsSt={busy:false,ok:false,msg:'Chưa kết nối được: '+String((e&&e.message)||e).slice(0,120),at:Date.now()};render()}}
 }
 setTimeout(()=>gsPull(true),400);
@@ -480,17 +630,34 @@ function txRow(t){
   const ic=t.type==='out'?jico(j):`<span class="ico" style="background:var(--okbg);color:var(--ok)">${I('up')}</span>`;
   return`<button class="it" data-act="tx" data-id="${t.id}">${ic}<div class="mid"><b>${esc(t.note||(t.type==='out'?'Khoản chi':'Khoản thu'))}</b><span>${sub}</span></div><div class="amt ${t.type==='in'?'good':'bad'}">${t.type==='in'?'+':'-'}${fm(t.amount)}</div></button>`;
 }
-function pgTx(){
-  const ym=viewYm,T=totals(ym);
-  let m=allTx(ym).filter(t=>(txType==='all'||t.type===txType)&&(txWho==='all'||t.who===txWho));
+let txQ='',txJar='all',txAllM=false;
+const noAcc=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase();
+const txSearching=()=>!!(txQ.trim()||txJar!=='all'||txAllM);
+function txResultsHtml(){
+  const ym=viewYm,sr=txSearching();
+  let m=sr?D().txs.slice():allTx(ym);
+  m=m.filter(t=>(txType==='all'||t.type===txType)&&(txWho==='all'||t.who===txWho)&&(txJar==='all'||t.jar===txJar));
+  const q=noAcc(txQ).trim();
+  if(q){const jn=id=>{const j=D().jars.find(x=>x.id===id);return j?j.name:''};
+    m=m.filter(t=>noAcc([t.note,jn(t.jar),nm(t.who),t.paidBy?nm(t.paidBy):'',String(t.amount),fm(t.amount),t.date,dLabel(t.date)].join(' ')).includes(q))}
   m.sort((x,y)=>y.date.localeCompare(x.date));
   const days=[...new Set(m.map(t=>t.date))];
-  return`${monthNav()}
-  <div class="card"><div class="three" style="margin-top:0"><div>Thu<b class="good">${fm(T.inc)}</b></div><div>Chi<b>${fm(T.out)}</b></div><div>Còn<b class="${T.left<0?'badc':''}">${fm(T.left)}</b></div></div></div>
+  const inc=sum(m.filter(t=>t.type==='in'),t=>t.amount),out=sum(m.filter(t=>t.type==='out'),t=>t.amount);
+  const T=sr?{inc,out,left:inc-out}:totals(ym);
+  return`<div class="card"><div class="muted" style="margin-bottom:6px">${sr?`Tìm thấy ${m.length} khoản, trong ${txAllM||q||txJar!=='all'?'tất cả các tháng':mLabel(ym).toLowerCase()}`:'Tháng này'}</div>
+   <div class="three" style="margin-top:0"><div>Thu<b class="good">${fm(T.inc)}</b></div><div>Chi<b>${fm(T.out)}</b></div><div>${sr?'Chênh':'Còn'}<b class="${T.left<0?'badc':''}">${fm(T.left)}</b></div></div></div>
+  <div class="card">${days.length?days.map(d=>{const dt=m.filter(t=>t.date===d);const net=sum(dt,t=>t.type==='in'?t.amount:-t.amount);
+    return`<div class="dh"><span>${sr?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):dLabel(d)}</span><span>${fm(net)}</span></div>`+dt.map(txRow).join('')}).join(''):`<div class="empty">${sr?'Không tìm thấy khoản nào khớp.':'Chưa có khoản nào. Bấm nút + để ghi.'}</div>`}</div>`;
+}
+function pgTx(){
+  const d=D();
+  return`${txSearching()?'':monthNav()}
+  <div class="card stack"><div class="srch"><input id="txq" type="search" inputmode="search" enterkeyhint="search" placeholder="Tìm: cà phê, 50k, Pyn, ngày 5..." value="${esc(txQ)}" autocomplete="off">${txQ?'<button type="button" class="link" data-act="txclr">Xóa</button>':''}</div>
+   <label class="f">Lọc theo hũ<select id="txjar"><option value="all">Tất cả các hũ</option>${d.jars.map(j=>`<option value="${esc(j.id)}"${txJar===j.id?' selected':''}>${esc(String(j.name).replace(/\s*\(.*$/,''))}</option>`).join('')}</select></label>
+   <div class="chips"><button type="button" data-act="txall" aria-pressed="${txAllM}">Tìm cả năm</button></div></div>
   <div class="seg">${[['all','Tất cả'],['out','Chi'],['in','Thu']].map(x=>`<button data-act="pick" data-k="tt" data-v="${x[0]}" aria-pressed="${txType===x[0]}">${x[1]}</button>`).join('')}</div>
   ${chips('tw',[{v:'all',l:'Cả hai'},{v:'a',l:esc(nm('a'))},{v:'b',l:esc(nm('b'))},{v:'both',l:'Chung'}],txWho)}
-  <div class="card">${days.length?days.map(d=>{const dt=m.filter(t=>t.date===d);const net=sum(dt,t=>t.type==='in'?t.amount:-t.amount);
-    return`<div class="dh"><span>${dLabel(d)}</span><span>${fm(net)}</span></div>`+dt.map(txRow).join('')}).join(''):'<div class="empty">Chưa có khoản nào. Bấm nút + để ghi.</div>'}</div>`;
+  <div id="txres" class="stack">${txResultsHtml()}</div>`;
 }
 let calYm='2027-01';
 function pgBills(){
@@ -641,12 +808,12 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=62;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=63;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
   const sh=x=>`<div class="sech"><span>${x}</span></div>`;
-  return`${sh('Cài đặt')}<div class="mgrid">${t('cd-chung','gear2','Cài đặt chung')}${t('cd-giao-dien','palette','Giao diện')}${t('cd-dong-bo','cloud','Đồng bộ Google Sheet')}${t('cd-lap','loop','Khoản lặp hàng tháng')}${t('cd-du-lieu','box','Dữ liệu')}</div>
+  return`${sh('Cài đặt')}<div class="mgrid">${t('cd-chung','gear2','Cài đặt chung')}${t('cd-giao-dien','palette','Giao diện')}${t('cd-dong-bo','cloud','Đồng bộ Google Sheet')}${t('cd-lap','loop','Khoản lặp hàng tháng')}${t('lich-su','diary','Lịch sử chỉnh sửa')}${t('cd-du-lieu','box','Dữ liệu')}</div>
   ${sh('Tiện ích')}<div class="mgrid">${t('yeu','heart','Ngày yêu nhau')}${t('no','shake','Nợ nhau',open||'')}${t('ke-hoach','cal','Kế hoạch 2027')}${t('tra-no','wings','Trả nợ vay')}${t('muc-tieu','target','Mục tiêu tiết kiệm')}${t('phan-tich','pie','Phân tích')}${t('bao-cao','report','Báo cáo tháng')}${t('ghi-chu','diary','Ghi chú riêng')}</div>
   <div class="muted ctr" style="margin-top:10px;font-size:12px">Cập nhật ${UPDATE_NO}</div>`;
 }
@@ -1049,8 +1216,8 @@ function showSplash(force){
   const go=()=>{d.classList.add('out');setTimeout(()=>d.remove(),450);try{localStorage.setItem('olf-splash',TODAY)}catch(e){}};
   d.addEventListener('click',go);setTimeout(go,7000);
 }
-const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Kho báu hạn mức'],'thu-chi':[pgTx,'Dòng tiền nhà mình'],'hoa-don':[pgBills,'Giấy báo mất tiền'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'ghi-chu':[pgCustody,'Ghi chú riêng'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
-const SUB=['cd-lap','bao-cao','ghi-chu','cd-chung','cd-giao-dien','cd-dong-bo','cd-du-lieu','yeu','no','muc-tieu','phan-tich','ke-hoach','tra-no'];
+const PAGES={'tong-quan':[pgHome,'Our Little'],'hu':[pgJars,'Kho báu hạn mức'],'thu-chi':[pgTx,'Dòng tiền nhà mình'],'hoa-don':[pgBills,'Giấy báo mất tiền'],'them':[pgSettings,'Cài đặt'],'cd-chung':[pgSetGeneral,'Cài đặt chung'],'cd-giao-dien':[pgSetLook,'Giao diện'],'cd-dong-bo':[pgSetSync,'Đồng bộ Google Sheet'],'cd-du-lieu':[pgSetData,'Dữ liệu'],'cd-lap':[pgSetRecur,'Khoản lặp hàng tháng'],'bao-cao':[pgReport,'Báo cáo tháng'],'ghi-chu':[pgCustody,'Ghi chú riêng'],'lich-su':[pgHist,'Lịch sử chỉnh sửa'],'no':[pgDebts,'Nợ nhau'],'muc-tieu':[pgGoals,'Mục tiêu tiết kiệm'],'phan-tich':[pgStats,'Phân tích'],'cai-dat':[pgSettings,'Cài đặt'],'ke-hoach':[pgPlan,'Kế hoạch hạn mức'],'tra-no':[pgLoans,'Trả nợ vay'],'yeu':[pgLove,'Ngày yêu nhau'],};
+const SUB=['lich-su','cd-lap','bao-cao','ghi-chu','cd-chung','cd-giao-dien','cd-dong-bo','cd-du-lieu','yeu','no','muc-tieu','phan-tich','ke-hoach','tra-no'];
 const TABS=[['tong-quan','chart','Bức tranh'],['hu','jar','Kho báu'],['thu-chi','memo','Dòng tiền'],['hoa-don','receipt','Giấy báo'],['them','gear','Cài đặt']];
 const route=()=>{const r=location.hash.slice(1);return PAGES[r]?r:'tong-quan'};
 let lastRoute='';
@@ -1289,6 +1456,10 @@ const A={
   season:el=>{try{localStorage.setItem('olf-season',el.dataset.v)}catch(e){}applySeason();render()},
   savetitle:()=>{const v=($('#sfx').value||'').trim().slice(0,40);mut(s=>{s.settings=s.settings||{};s.settings.title=v===DEF_TITLE?'':v})},
   gtoggle:el=>{const o=gOpen();o[el.dataset.g]=!o[el.dataset.g];try{localStorage.setItem('olf-gopen',JSON.stringify(o))}catch(e){}render()},
+  undo:el=>{const ok=undoHist(el.dataset.id);const t=document.getElementById('utoast');if(t)t.classList.remove('on');toast(ok?'Đã hoàn tác ↩️':'Không hoàn tác được')},
+  setme:el=>{try{localStorage.setItem('olf-me',el.dataset.v)}catch(e){}render()},
+  txall:()=>{txAllM=!txAllM;render()},
+  txclr:()=>{txQ='';render()},
   close:()=>closeSheet(),
   mprev:()=>{viewYm=addM(viewYm,-1);render()},
   mnext:()=>{viewYm=addM(viewYm,1);render()},
@@ -1498,10 +1669,12 @@ document.addEventListener('click',e=>{
 $('#fab').addEventListener('click',()=>openTx({type:'out',jar:route()==='hu'?undefined:undefined}));
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t&&t.id==='txq'){txQ=t.value;const r=document.getElementById('txres');if(r)r.innerHTML=txResultsHtml();return}
   if(t.dataset&&t.dataset.f){form[t.dataset.f]=t.value;if(live)live()}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t&&t.id==='txjar'){txJar=t.value;render();return}
   if(t.dataset&&t.dataset.name){const k=t.dataset.name,v=t.value.trim();if(v)mut(s=>{s.people[k]=v.slice(0,20)});else render()}
   else if(t.dataset&&t.dataset.f&&t.tagName==='SELECT'){form[t.dataset.f]=t.value;if(live)live()}
 });
