@@ -635,7 +635,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=50;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=52;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -816,7 +816,7 @@ const FXSVG={
 };
 function applySeason(){
   const s=seasonNow(),p=seasonPref();
-  document.body.dataset.season=s;document.body.dataset.sak=sakuraSide();
+  document.body.dataset.season=s;document.documentElement.dataset.season=s;document.body.dataset.sak=sakuraSide();
   {const tc={qp:'#7be3bd',mac:'#ffd95a',xuan:'#f8a5c5',he:'#78d2f3',thu:'#fbb76f',dong:'#9fb1f6'}[s],m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
   let fx=document.getElementById('fx');
   if(p==='off'){if(fx)fx.remove();return}
@@ -1020,7 +1020,7 @@ function showSplash(force){
   if(document.getElementById('splash')||document.getElementById('lockscr'))return;
   const w=WORDS[dayNo()%WORDS.length],hr=new Date().getHours(),g=hr<11?'Chào buổi sáng':hr<18?'Chào buổi chiều':'Chào buổi tối';
   const d=document.createElement('div');d.id='splash';
-  d.innerHTML=`<div class="spbox"><div class="spchars"><span class="sp1">${FL.chick}</span><span class="sp2">${FL.quyt}</span><span class="sp3">${FL.melon}</span></div>
+  d.innerHTML=`<div class="spbox"><div class="spjump"><img class="spchick" src="icons/welcome-chick.webp" alt=""><i class="spshadow"></i></div>
   <div class="spttl">${esc(appTitle())}</div><div class="spgr">${g}, ${esc(nm('a'))} và ${esc(nm('b'))} 🌸</div>
   <div class="spword"><div class="spw">Từ của hôm nay</div><b>${esc(w[0])}</b><div>${esc(w[1])}</div><i>${esc(w[2])}</i></div><div class="sptap">Chạm để vào</div></div>`;
   document.body.appendChild(d);
