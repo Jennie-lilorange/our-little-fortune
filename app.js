@@ -678,7 +678,7 @@ function pgBills(){
   return`<div class="card"><div class="muted">Chưa trả</div><div class="bigv">${fm(tot)}</div><div class="muted">${un.length} hóa đơn${nb?' · gần nhất hạn '+dLabel(nb.due):''}</div></div>
   ${prep}
   <div class="card"><div class="sec"><h2>Danh sách</h2><button class="link" data-act="newbill">+ Thêm hóa đơn</button></div>
-  ${bills.map(b=>{const st=billSt(b);return`<button class="it" data-act="bill" data-id="${b.id}"><span class="ico" style="background:var(--warnbg);color:#c98600">${I('receipt')}</span><div class="mid"><b>${esc(b.name)}</b><span>Hạn ${dLabel(b.due)}/${b.due.slice(0,4)}</span>${b.shareB?`<span class="bsplit"><i class="bs a"><small>${esc(nm('a'))}</small><b>${fm(b.amount-b.shareB)}</b>${b.debtIn?`<em>gồm ${fm(b.debtIn)} ${esc(nm('b'))} nợ</em>`:''}</i><i class="bs b"><small>${esc(nm('b'))}</small><b>${fm(b.shareB)}</b></i></span>`:''}</div><div class="amt">${fm(b.amount)}<br><span class="pill ${st.c}">${st.t}</span></div></button>`}).join('')||'<div class="empty">Chưa có hóa đơn</div>'}</div>
+  ${bills.map(b=>{const st=billSt(b);return`<button class="it" data-act="bill" data-id="${b.id}"><span class="ico" style="background:var(--warnbg);color:#c98600">${I('receipt')}</span><div class="mid"><b>${esc(b.name)}</b><span>Hạn ${dLabel(b.due)}/${b.due.slice(0,4)}</span>${b.shareB?`<span class="bsplit"><i class="bs a"><small>${esc(nm('a'))}</small><b>${fm(b.amount-b.shareB+(b.debtIn||0))}</b>${b.debtIn?`<em>${fm(b.amount-b.shareB)} + ${fm(b.debtIn)} ${esc(nm('b'))} nợ</em>`:''}</i><i class="bs b"><small>${esc(nm('b'))}</small><b>${fm(b.shareB)}</b></i></span>`:''}</div><div class="amt">${fm(b.amount)}<br><span class="pill ${st.c}">${st.t}</span></div></button>`}).join('')||'<div class="empty">Chưa có hóa đơn</div>'}</div>
   <div class="card"><h2>Nhắc trả hằng tháng</h2>
    ${D().jars.filter(j=>j.dueDay).sort((x,y)=>x.dueDay-y.dueDay).map(j=>{const nd=nextDue(j),dd=nd?daysBetween(TODAY,nd):null;return`<button class="it" data-act="jar" data-id="${j.id}">${jico(j)}<div class="mid"><b>${esc(j.name)}</b><span>Ngày ${j.dueDay} hàng tháng${j.note?' · '+esc(j.note):''}</span></div><div class="amt">${nd?(dd===0?'Hôm nay':'Còn '+dd+' ngày'):'-'}<br><span class="muted">${nd?dLabel(nd):''}</span></div></button>`}).join('')||'<div class="empty">Chưa đặt hạn trả nào</div>'}
    <div class="muted" style="margin-top:6px">Chấm vàng trên lịch là ngày nhắc trả. Bấm vào hũ để sửa ngày hoặc ghi chú.</div></div>
@@ -808,7 +808,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=67;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=68;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -1340,7 +1340,7 @@ function billBody(){
   const b=form.id?D().bills.find(x=>x.id===form.id):null;
   const linked=b?D().txs.filter(t=>t.billId===b.id):[];
   const bShare=b?(b.shareB||sum(linked.filter(t=>t.who!==t.paidBy&&t.who!=='both'),t=>t.amount)):0;
-  return`${inp('name','Tên hóa đơn','text','maxlength="40"')}${moneyInp('amount','Tổng số tiền của cả hai')}${moneyInp('shareB','Trong đó là phần của '+nm('b')+' (để trống nếu không có)')}${moneyInp('debtIn','Trong phần '+nm('a')+' có bao nhiêu là '+nm('b')+' nợ (chỉ để ghi chú, không cộng thêm)')}${inp('issued','Ngày chốt hóa đơn','date')}${inp('due','Hạn trả muộn nhất','date')}
+  return`${inp('name','Tên hóa đơn','text','maxlength="40"')}${moneyInp('amount','Tổng số tiền của cả hai')}${moneyInp('shareB','Trong đó là phần của '+nm('b')+' (để trống nếu không có)')}${moneyInp('debtIn',''+nm('b')+' nợ '+nm('a')+' (cộng thêm vào phần của '+nm('a')+')')}${inp('issued','Ngày chốt hóa đơn','date')}${inp('due','Hạn trả muộn nhất','date')}
   ${b?`<div class="hint ${billSt(b).c||''}">${billSt(b).t}${bShare?` · trong đó ${fm(bShare)} là phần của ${esc(nm('b'))}`:''}</div>`:''}${errLine()}
   <div class="acts">${b?'<button class="btn danger" data-act="delbill">Xóa</button>':''}${b?`<button class="btn ${b.paid?'':'pri'}" data-act="paybill">${b.paid?'Bỏ đánh dấu đã trả':'Đánh dấu đã trả'}</button>`:''}<button class="btn ${b?'':'pri'}" data-act="savebill">Lưu</button></div>`;
 }
