@@ -348,7 +348,7 @@ function jarCard(j,ym){
     :`<button class="btn sm" data-act="fund" data-id="${j.id}">Bỏ tiền vào</button><button class="btn pri sm" data-act="addtxjar" data-id="${j.id}">Ghi khoản chi</button>`;
   return`<div class="card jar ${bc}">
   <button class="jmain" data-act="jar" data-id="${j.id}" aria-label="Mở hũ ${esc(j.name)}">
-    <div class="jtop"><div style="display:flex;gap:10px;align-items:center">${jico(j)}<div><div class="jname">${esc(j.name)}</div>${own(j.owner)}</div></div><span class="pill ${pc}" style="white-space:nowrap;flex:0 0 auto">${pill}</span></div>
+    <div class="jtop"><div style="display:flex;gap:10px;align-items:center">${jico(j)}<div><div class="jname">${jnm(j)}</div>${own(j.owner)}</div></div><span class="pill ${pc}" style="white-space:nowrap;flex:0 0 auto">${pill}</span></div>
     ${j.dueDay&&s.cap>0&&!s.done?`<div class="muted" style="margin-top:8px">Hạn trả: ngày <b>${j.dueDay}</b> hàng tháng${ym===CUR?' · '+(()=>{const dd=daysBetween(TODAY,dueDate(j,ym));return dd<0?'đã qua '+(-dd)+' ngày':dd===0?'hôm nay':'còn '+dd+' ngày'})():''}</div>`:''}${j.note?`<div class="muted" style="margin-top:4px">Ghi chú: ${esc(j.note)}</div>`:''}
     ${isDiff(j,ym)?`<div class="muted" style="margin-top:8px;color:#8a5a00;background:var(--warnbg);border-radius:10px;padding:5px 10px">Khác mặc định: ${diffTxt(j,ym)}</div>`:''}
     <div class="track"><div class="fill" style="width:${pct}%"></div></div>
@@ -628,14 +628,14 @@ function pgStatsMonth(){
   <div class="card"><h2>Chi theo hũ</h2>${tot?`<div class="donut" style="margin-top:10px;display:block">${donutCallout(rows,tot)}
    <div class="stack" style="margin-top:10px">${rows.slice().sort((a,b)=>b.v-a.v).map(x=>`<div class="it" style="padding:6px 0">${x.j.ico?jico(x.j):'<span class="ico cute"></span>'}<div class="mid"><b>${esc(x.j.name)}</b><span>${Math.round(x.v/tot*100)}%</span></div><div class="amt"><span class="dotw" style="background:${x.c};margin:0 6px 0 0"></span>${fm(x.v)}</div></div>`).join('')}</div></div>`:'<div class="empty">Tháng này chưa có khoản chi</div>'}</div>
   <div class="card"><h2>Hạn mức và thực chi</h2>${d.jars.map(j=>{const s=jarState(j,ym),w=Math.min(100,s.spent/Math.max(s.cap,s.spent,1)*100);
-   return`<div class="hbar"><span>${esc(j.name)}</span><div class="t"><i style="width:${w}%;background:${s.st==='bad'?'var(--bad)':s.done?'var(--ok)':'var(--accent)'}"></i></div><b class="num" style="font-size:12px">${Math.round(s.cap?s.spent/s.cap*100:0)}%</b></div>`}).join('')}</div>
+   return`<div class="hbar"><span>${jnm(j)}</span><div class="t"><i style="width:${w}%;background:${s.st==='bad'?'var(--bad)':s.done?'var(--ok)':'var(--accent)'}"></i></div><b class="num" style="font-size:12px">${Math.round(s.cap?s.spent/s.cap*100:0)}%</b></div>`}).join('')}</div>
   <div class="card"><h2>${esc(nm('a'))} và ${esc(nm('b'))}</h2>${['a','b'].map(p=>{const x=person(ym,p);return`<div style="margin-top:10px"><div class="pc"><span class="dotw" style="background:${PC[p]}"></span>${esc(nm(p))}</div>
    <div class="hbar"><span>Thu</span><div class="t"><i style="width:${x.inc/mx*100}%;background:var(--ok)"></i></div><b style="font-size:12px">${fm(x.inc)}</b></div>
    <div class="hbar"><span>Chi</span><div class="t"><i style="width:${x.out/mx*100}%;background:${PC[p]}"></i></div><b style="font-size:12px">${fm(x.out)}</b></div></div>`}).join('')}</div>
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=49;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=50;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -855,6 +855,7 @@ function applyNames(){
 const JNEW={nha:'Tổ ấm nhỏ 🏠',an:'Nuôi hai cái bụng 🍚',dien:'Giữ Chuỗi ⚡',cc:'Lệ phí làm cư dân 🏢',xang:'Tiếp Nhiên Liệu 🛵',suk:'Hệ Thống Bảo Trì "Body" 🩺',momo:'Trả tự do cho MoMo 🕊️',sac:'Hẹn ngày xa em... 💔',shbm:'Hoàn vốn cho Mẹ 💗',khc:'Phao cứu sinh 🛟',tk:'Tích Tiểu Thành Đại 🐣 (Hũ Không Được Đụng 🔒)',hoc:'Đầu tư chất xám 🧠',sub:'Cuộc Sống Có Bản Quyền 🎟️',hh:'Tinh thần Ngoại giao (Hiếu hỷ & Gia đình) 💌',ngoai:'Đổi Khẩu Vị 🍱 (Đổi Gió Weekend 🌿)',cf:'Trạm sạc tâm hồn 🧋',dl:'Đi đâu cũng được, miễn hai đứa không cự lộn 🧳',qua:'Duy trì Ngoại Giao 🎁',dep:'Update Version ✨',gt:'Bao nhiêu tiền đổi lấy "HAHAHAHA" 😂',spa:'Quýt lại gây án 🛍️',spb:'Pyn cũng không vừa 🛒'};
 const JORDER=['nha','an','dien','cc','xang','suk','ngoai','cf','dl','qua','dep','gt','spa','spb','hoc','sub','hh','momo','sac','shbm','khc','tk'];
 const GORDER=[1,5,4,2,3,0];
+const jnm=j=>{const m=String(j.name||'').match(/^(.*?)\s*\(([^)]+)\)\s*(.*)$/);return m?esc((m[1]+' '+m[3]).trim())+'<small class="jsub">'+esc(m[2])+'</small>':esc(j.name)};
 const gOpen=()=>{try{return JSON.parse(localStorage.getItem('olf-gopen')||'{}')}catch(e){return{}}};
 const JGRP={nha:1,an:1,dien:1,cc:1,xang:1,suk:1,momo:2,sac:2,shbm:2,khc:3,tk:3,hoc:4,sub:4,hh:4,ngoai:5,cf:5,dl:5,qua:5,dep:5,gt:5,spa:5,spb:5};
 const JGRP_OF=g=>JGRPS[g]||{n:'Hũ khác',c:'#9aa3b5',t:'Hũ bạn thêm sau'};
