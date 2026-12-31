@@ -423,6 +423,16 @@ function homeAnalysis(ym){
    <div class="muted" style="margin-top:10px;font-size:12px">Cả năm 2027</div>
    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" aria-hidden="true"><path d="${ln(plan)}" fill="none" stroke="#e8648f" stroke-width="2" stroke-dasharray="4 3"/><path d="${ln(out)}" fill="none" stroke="#5aa7f0" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
 }
+function groupSum(ym){
+  const d=D();
+  return GORDER.map(g=>{const ls=d.jars.filter(j=>(JGRP[j.id]||0)===g);if(!ls.length)return'';
+    const G=JGRP_OF(g);let cap=0,spent=0,bad=0,done=0;
+    ls.forEach(j=>{const st=jarState(j,ym);cap+=st.cap;spent+=st.spent;if(st.st==='bad')bad++;if(st.done)done++});
+    const pct=cap>0?Math.min(100,Math.round(spent/cap*100)):0;
+    return`<button class="gcard" style="--gc:${G.c}" data-act="go" data-to="hu"><div class="gt"><b>${esc(G.n)}</b><span>${ls.length} hũ</span></div>
+     <div class="gtrack"><i style="width:${pct}%"></i></div>
+     <div class="gnum"><span>Đã chi <b>${fm(spent)}</b></span><span>Hạn mức <b>${fm(cap)}</b></span></div>
+     ${bad?`<div class="gbad">${bad} hũ chi lố</div>`:''}</button>`}).join('')}
 function pgHome(){
   const ym=viewYm,d=D(),M=monthSum(ym),jars=d.jars.map(j=>({j,s:jarState(j,ym)}));
   const al=[];
@@ -440,19 +450,14 @@ function pgHome(){
   ${heroCard(ym,M)}
   ${topCard(ym)}
   ${al.length?`<div class="stack">${al.join('')}</div>`:''}
-  <div class="card qk"><input id="qkin" type="text" placeholder="Ghi nhanh: ăn trưa 50k, xăng 100k..." autocomplete="off" enterkeyhint="go"><button class="btn pri sm" data-act="qkgo">Ghi</button></div>
-  <div class="qa"><button data-act="addtx" data-type="out"><span class="ico cute">${FL.wings}</span>Ghi chi</button>
-   <button data-act="addtx" data-type="in"><span class="ico cute">${FL.cash}</span>Ghi thu</button>
-   <button data-act="go" data-to="ke-hoach"><span class="ico cute">${FL.cal}</span>Kế hoạch</button>
-   <button data-act="go" data-to="hoa-don"><span class="ico cute">${FL.receipt}</span>Giấy báo</button></div>
   ${homeAnalysis(ym)}
   ${detailCard(ym)}
   <div class="card"><div class="sec"><h2>Thu dự kiến ${mLabel(ym).toLowerCase()}</h2><span class="muted">${fm(sum(plan,x=>x.amount))} dự kiến</span></div>
-   ${plan.map(x=>{const r=recvd(x);return`<div class="it"><span class="ico" style="background:${PB[x.who]};color:${PC[x.who]}">${I('up')}</span><div class="mid"><b>${esc(x.name)}</b><span>${esc(nm(x.who))} · ${r?'đã nhận '+fm(r):'dự kiến '+fm(x.amount)}</span></div>${r?`<span class="pill ok">Đã nhận</span>`:`<button class="btn pri sm" data-act="recv" data-id="${x.id}">Nhận</button>`}</div>`}).join('')||'<div class="empty">Chưa có khoản thu dự kiến</div>'}
-   <div class="muted" style="margin-top:6px">Số dự kiến chỉ để tham khảo. Khi nhận tiền thật, bấm Nhận rồi nhập số thật.</div></div>
+   ${plan.map(x=>{const r=recvd(x);return`<div class="it"><span class="ico" style="background:${PB[x.who]};color:${PC[x.who]}">${I('up')}</span><div class="mid"><b>${esc(x.name)}</b><span>${esc(nm(x.who))} · ${r?'đã nhận '+fm(r):'dự kiến '+fm(x.amount)}</span></div>${r?`<span class="pill ok">Đã nhận</span>`:`<span class="pill">Chưa nhận</span>`}</div>`}).join('')||'<div class="empty">Chưa có khoản thu dự kiến</div>'}
+   <div class="muted" style="margin-top:6px">Số dự kiến chỉ để tham khảo. Muốn ghi tiền nhận thật, vào tab Dòng tiền.</div></div>
   <div class="row2">${pp}</div>
-  <div class="sec"><h2>Hũ còn phải trả</h2><button class="link" data-act="go" data-to="hu">Xem tất cả</button></div>
-  ${tight.map(x=>jarCard(x.j,ym)).join('')||'<div class="card empty">Đã trả hết các hũ</div>'}`;
+  <div class="sec"><h2>Các hũ theo nhóm</h2><button class="link" data-act="go" data-to="hu">Mở Kho báu</button></div>
+  <div class="gsum">${groupSum(ym)}</div>`;
 }
 let jarFilter='all';
 function pgJars(){
@@ -635,7 +640,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=52;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=53;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -1042,7 +1047,7 @@ function render(){
   $('#page').innerHTML=pg[0]();
   const tab=(sub||r==='cai-dat')?'them':r;
   $('#tabs').innerHTML=TABS.map(t=>`<button data-act="go" data-to="${t[0]}" ${t[0]===tab?'aria-current="page"':''}><span class="ti">${FL[t[1]]}</span>${t[2]}</button>`).join('');
-  const f=$('#fab');f.hidden=!['tong-quan','hu','thu-chi'].includes(r);f.innerHTML=I('plus');
+  const f=$('#fab');f.hidden=!['hu','thu-chi'].includes(r);f.innerHTML=I('plus');
   if(r!==lastRoute){window.scrollTo(0,0);lastRoute=r}
   if(sheetFn)drawSheet(false);
   if(r==='yeu'||r==='tong-quan'){try{maybeFireworks()}catch(e){}}
