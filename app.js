@@ -641,7 +641,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=60;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=61;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
@@ -1512,16 +1512,4 @@ lockScreen();
 showSplash(false);
 
 
-/* ---------- thanh cuộn hình gà con ---------- */
-(function(){
-  const el=document.createElement('div');el.id='chk';el.setAttribute('aria-hidden','true');el.innerHTML=FL.chick;document.body.appendChild(el);
-  let t=0;
-  const upd=()=>{
-    const d=document.scrollingElement||document.documentElement,max=d.scrollHeight-innerHeight;
-    if(max<40){el.classList.remove('on');return}
-    const r=Math.min(1,Math.max(0,d.scrollTop/max)),top=84,range=innerHeight-top-150;
-    el.style.transform='translateY('+(top+r*range).toFixed(1)+'px)';
-    el.classList.add('on');clearTimeout(t);t=setTimeout(()=>el.classList.remove('on'),1100);
-  };
-  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
-})();
+
