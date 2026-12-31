@@ -746,7 +746,8 @@ function yearChart(){
   <div class="card"><h2>Từng tháng trong năm</h2>${ms.map((m,i)=>`<div class="it" style="padding:8px 0"><div class="mid"><b>Tháng ${i+1}</b><span>Chi ${fm(out[i])}</span></div><div class="amt">${fm(plan[i])}<br><span class="muted">kế hoạch</span></div></div>`).join('')}</div>`;
 }
 function pgStats(){
-  const seg=`<div class="seg" style="margin-bottom:12px"><button data-act="statmode" data-v="month" aria-pressed="${statMode==='month'}">Theo tháng</button><button data-act="statmode" data-v="year" aria-pressed="${statMode==='year'}">Cả năm</button></div>`;
+  const seg=`<div class="seg" style="margin-bottom:12px"><button data-act="statmode" data-v="month" aria-pressed="${statMode==='month'}">Theo tháng</button><button data-act="statmode" data-v="year" aria-pressed="${statMode==='year'}">Cả năm</button><button data-act="statmode" data-v="cmp" aria-pressed="${statMode==='cmp'}">So sánh</button></div>`;
+  if(statMode==='cmp')return seg+pgCompare();
   if(statMode==='year')return seg+yearChart();
   return seg+pgStatsMonth();
 }
@@ -784,6 +785,22 @@ function donutCallout(rows,tot){
   });
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:none!important;height:auto;display:block" role="img" aria-label="Biểu đồ vòng chi theo hũ, có ghi chú từng phần">${ring}${lines}${txt}<text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="8.5" fill="#6b6590">Tổng chi</text><text x="${cx}" y="${cy+10}" text-anchor="middle" font-size="9" font-weight="800" fill="#4a3f8f">${fm(tot)}</text></svg>`;
 }
+
+function pgCompare(){
+  const ym=viewYm,d=D(),i=MONTHS27.indexOf(ym),pv=i>0?MONTHS27[i-1]:(()=>{const y=+ym.slice(0,4),m=+ym.slice(5,7);return m===1?(y-1)+'-12':y+'-'+pad(m-1)})();
+  const outOf=k=>sum(allTx(k).filter(t=>t.type==='out'),t=>t.amount),inOf=k=>incReal(k);
+  const o1=outOf(ym),o0=outOf(pv),df=o1-o0,pc=o0>0?Math.round(df/o0*100):null;
+  const verdict=o0===0&&o1===0?'Chưa có khoản chi nào để so sánh.':o0===0?'Tháng trước chưa ghi khoản chi nào.':df>0?`Tháng này chi <b class="badc">nhiều hơn ${fm(df)}</b> (${pc}%) so với ${mLabel(pv).toLowerCase()}.`:df<0?`Tháng này chi <b class="good">ít hơn ${fm(-df)}</b> (${Math.abs(pc)}%) so với ${mLabel(pv).toLowerCase()}. Giỏi quá!`:'Chi y hệt tháng trước.';
+  const rows=d.jars.map(j=>({j,a:spentJar(j.id,ym),b:spentJar(j.id,pv)})).map(x=>({...x,df:x.a-x.b})).filter(x=>x.a||x.b).sort((p,q)=>Math.abs(q.df)-Math.abs(p.df)).slice(0,6);
+  const mxr=Math.max(1,...rows.map(x=>Math.max(x.a,x.b)));
+  const jr=rows.map(x=>`<div class="cmpr"><div class="cn">${jico(x.j)}<span>${esc(String(x.j.name).replace(/\s*\([^)]*\)/,'').trim())}</span><b class="${x.df>0?'badc':x.df<0?'good':''}">${x.df>0?'▲ ':x.df<0?'▼ ':''}${fm(Math.abs(x.df))}</b></div><div class="cb"><i style="width:${x.a/mxr*100}%" class="n"></i><small>${mLabel(ym).replace('Tháng ','T')}: ${fm(x.a)}</small></div><div class="cb"><i style="width:${x.b/mxr*100}%" class="o"></i><small>${mLabel(pv).replace('Tháng ','T')}: ${fm(x.b)}</small></div></div>`).join('')||'<div class="empty">Chưa có dữ liệu</div>';
+  const outs=MONTHS27.map(outOf),ins=MONTHS27.map(inOf),mx=Math.max(1,...outs,...ins);
+  const bars=MONTHS27.map((k,n)=>`<div class="mc ${k===ym?'cur':''}"><div class="mcb"><i class="in" style="height:${ins[n]/mx*100}%"></i><i class="out" style="height:${outs[n]/mx*100}%"></i></div><small>${n+1}</small></div>`).join('');
+  return`${monthNav()}
+  <div class="card"><h2>${mLabel(ym)} so với ${mLabel(pv).toLowerCase()}</h2><div class="three"><div>Chi tháng này<b>${fm(o1)}</b></div><div>Chi tháng trước<b>${fm(o0)}</b></div><div>Chênh<b class="${df>0?'badc':df<0?'good':''}">${df>0?'+':''}${fm(df)}</b></div></div><div class="muted" style="margin-top:8px">${verdict}</div></div>
+  <div class="card"><h2>Hũ thay đổi nhiều nhất</h2><div class="cmp">${jr}</div></div>
+  <div class="card"><h2>Thu và chi 12 tháng</h2><div class="mchart">${bars}</div><div class="muted" style="margin-top:6px"><span class="lg in"></span> Thu thật &nbsp; <span class="lg out"></span> Chi</div></div>`;
+}
 function pgStatsMonth(){
   const ym=viewYm,d=D(),m=allTx(ym).filter(t=>t.type==='out');
   const need=sum(d.jars.filter(j=>!j.saving),j=>jarCap(j,ym)),ex=expInc(),df=ex-need;
@@ -808,7 +825,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=72;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=73;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
