@@ -602,9 +602,9 @@ function pgHome(){
   ${al.length?`<div class="stack">${al.join('')}</div>`:''}
   ${homeAnalysis(ym)}
   ${detailCard(ym)}
-  <div class="card"><div class="sec"><h2>Thu dự kiến ${mLabel(ym).toLowerCase()}</h2><span class="muted">${fm(sum(plan,x=>x.amount))} dự kiến</span></div>
-   ${plan.map(x=>{const r=recvd(x);return`<div class="it"><span class="ico" style="background:${PB[x.who]};color:${PC[x.who]}">${I('up')}</span><div class="mid"><b>${esc(x.name)}</b><span>${esc(nm(x.who))} · ${r?'đã nhận '+fm(r):'dự kiến '+fm(x.amount)}</span></div>${r?`<span class="pill ok">Đã nhận</span>`:`<button class="pill tap" data-act="recv" data-id="${x.id}">Chưa nhận · bấm để ghi</button>`}</div>`}).join('')||'<div class="empty">Chưa có khoản thu dự kiến</div>'}
-   <div class="muted" style="margin-top:6px">Bấm vào nhãn "Chưa nhận" để ghi tiền đã nhận.</div></div>
+  <div class="card"><div class="sec"><h2>Mana 🔋</h2><span class="muted">${mLabel(ym).toLowerCase()} · ${fm(sum(plan,x=>x.amount))} dự kiến</span></div>
+   ${plan.map(x=>{const r=recvd(x);return`<div class="it"><span class="ico" style="background:${PB[x.who]};color:${PC[x.who]}">${I('up')}</span><div class="mid"><b>${esc(x.name)}</b><span>${esc(nm(x.who))} · ${r?'đã nhận '+fm(r):'dự kiến '+fm(x.amount)}</span></div>${r?`<span class="pill ok">Còn đầy rồi ( đã nhận )</span>`:`<button class="pill tap" data-act="recv" data-id="${x.id}">Restore Mana🫶🏻</button>`}</div>`}).join('')||'<div class="empty">Chưa có khoản thu dự kiến</div>'}
+   <div class="muted" style="margin-top:6px">Bấm "Restore Mana" để ghi tiền đã nhận.</div></div>
   <div class="row2">${pp}</div>
   <div class="sec"><h2>Các hũ theo nhóm</h2><button class="link" data-act="go" data-to="hu">Mở Kho báu</button></div>
   <div class="gsum">${groupSum(ym)}</div>
@@ -808,7 +808,7 @@ function pgStatsMonth(){
   <div class="card"><h2>Giấy báo mất tiền sắp tới</h2>${ks.length?`<div class="bars" style="margin-top:10px">${ks.map(k=>`<div><span class="num">${(byDue[k]/1e6).toFixed(1).replace('.',',')}tr</span><i style="height:${byDue[k]/bm*80}%;background:var(--warn)"></i>T${+k.slice(5)}/${k.slice(2,4)}</div>`).join('')}</div>`:'<div class="empty">Không có hóa đơn chưa trả</div>'}</div>`;
 }
 function setRow(to,ic,label,sub,badge){return`<button class="srow" data-act="go" data-to="${to}"><span class="si">${FL[ic]}</span><span class="st"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span>${badge?`<span class="badge2">${badge}</span>`:''}<span class="chev">›</span></button>`}
-const UPDATE_NO=70;/* tăng 1 sau mỗi lần cập nhật */
+const UPDATE_NO=71;/* tăng 1 sau mỗi lần cập nhật */
 function pgSettings(){
   const n=netA(),open=vDebts().filter(x=>rem(x)>0).length;
   const t=(to,ic,l,badge)=>`<button class="mtile" data-act="go" data-to="${to}">${badge?`<span class="badge">${badge}</span>`:''}<span class="mi">${FL[ic]}</span><span>${l}</span></button>`;
